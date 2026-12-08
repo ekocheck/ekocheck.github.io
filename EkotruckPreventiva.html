@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Frotas — Vistoria Preventiva & Planos</title>
+    <meta name="claude:search" content="Ficha de vistoria preventiva de caminhões com enquadramento automático de revisões (R, X, S, M, L) por quilometragem, horímetro ou meses. Inclui tabela de planos periódicos Euro VI, lista de peças e lubrificantes, checklist, fotos obrigatórias e histórico salvo no navegador. Visual corporativo azul-marinho, estilo formulário técnico de oficina.">
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            600: '#1e429f',
+                            800: '#102a43',
+                            900: '#0a1f36',
+                            950: '#061526',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- html2pdf.js para exportação de relatório em A4 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        @media print {
+            body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            .print-shadow-none { box-shadow: none !important; border: none !important; }
+            .page-break-avoid { break-inside: avoid; page-break-inside: avoid; }
+        }
+        /* Estilo suave para barras de rolagem em tabelas mobile */
+        .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER CORPORATIVO CLEAN ==================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Logo / Título -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-extrabold text-navy-900 tracking-tight leading-tight">
+                                Vistoria Preventiva &amp; Planos
+                            </h1>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                                EURO VI • 5ª Ed.
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500">Enquadramento Automático de Revisões (Boletim 17012023)</p>
+                    </div>
+                </div>
+
+                <!-- Navegação por Abas -->
+                <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto">
+                    <button onclick="trocarAba('ficha')" id="tab-btn-ficha" class="tab-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-white text-navy-900 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Ficha de Vistoria
+                    </button>
+                    <button onclick="trocarAba('boletim')" id="tab-btn-boletim" class="tab-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-navy-900">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        Boletim Euro VI (Caminhões)
+                    </button>
+                    <button onclick="trocarAba('historico')" id="tab-btn-historico" class="tab-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-navy-900">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Histórico Salvo
+                        <span id="badgeHistoricoCount" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700">0</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ============================================================ -->
+        <!-- ABA 1: FICHA E ENQUADRAMENTO AUTOMÁTICO                      -->
+        <!-- ============================================================ -->
+        <section id="aba-ficha" class="space-y-5">
+
+            <!-- Barra de Ações Rápidas -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm no-print">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        <strong class="text-navy-900">Fotos obrigatórias:</strong> motor lado direito, motor lado esquerdo, frente do veículo com placa e peças trocadas.
+                        Sem elas não é possível salvar nem gerar o PDF.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="salvarNoHistorico()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                            Salvar no Histórico
+                        </button>
+                        <button onclick="gerarPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            Gerar PDF
+                        </button>
+                        <button onclick="abrirModalConfirmacao('Limpar Ficha', 'Deseja apagar todos os dados preenchidos nesta vistoria?', executarLimpezaFicha)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                            Limpar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== ÁREA IMPRIMÍVEL / PDF DA FICHA ==================== -->
+            <div id="ficha-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm print-shadow-none p-5 sm:p-8 space-y-6">
+
+                <!-- Cabeçalho do Relatório -->
+                <div class="bg-navy-900 text-white rounded-xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded bg-blue-500/20 border border-blue-400/30 text-[10px] font-bold uppercase tracking-wider text-blue-200">
+                                Relatório Técnico de Campo
+                            </span>
+                            <span id="cabecalhoBadgeRev" class="hidden px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider"></span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold tracking-tight uppercase">
+                            Ficha de Vistoria Preventiva e Lubrificação
+                        </h2>
+                        <p class="text-xs text-slate-300 mt-0.5">
+                            Enquadramento de Planos Periódicos — Boletim de Serviços Scania nº 17012023 (5ª Ed. Euro VI)
+                        </p>
+                        <div id="resumoCabecalho" class="hidden mt-2 flex flex-wrap gap-2 text-xs font-extrabold">
+                            <span id="resumoPlaca" class="px-2.5 py-1 rounded-md bg-white text-navy-900 font-mono tracking-wider"></span>
+                            <span id="resumoTipo" class="px-2.5 py-1 rounded-md bg-blue-500/30 border border-blue-300/40 text-white"></span>
+                        </div>
+                    </div>
+                    <div class="bg-navy-950/60 border border-white/15 rounded-xl p-3 w-full sm:w-auto flex sm:flex-col justify-between gap-2 min-w-[175px]">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Data da Vistoria</label>
+                            <input type="date" id="dataVistoria" class="bg-transparent text-white font-bold text-sm focus:outline-none w-full">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Nº OS / Controle</label>
+                            <input type="text" id="numOS" placeholder="OS-2026/001" class="bg-white/10 text-white placeholder-slate-400 text-xs font-semibold px-2 py-1 rounded border border-white/15 focus:outline-none focus:border-blue-400 w-full mt-0.5">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SEÇÃO 1: IDENTIFICAÇÃO E ENQUADRAMENTO ==================== -->
+                <div class="page-break-avoid">
+                    <div class="flex items-center justify-between border-b-2 border-navy-900 pb-1.5 mb-4">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-900">
+                            1. Identificação do Cliente, Veículo e Enquadramento Automático
+                        </h3>
+                        <span class="text-[11px] font-medium text-slate-500 hidden sm:inline">Preencha Modelo + KM/Horímetro</span>
+                    </div>
+
+                    <!-- Grid de Dados do Cliente -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Cliente / Empresa</label>
+                            <input type="text" id="cliente" placeholder="Razão Social ou Nome Fantasia" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Contato / Telefone</label>
+                            <input type="text" id="contato" placeholder="(00) 00000-0000" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Responsável pelo Preenchimento</label>
+                            <select id="responsavel" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600">
+                                <option value="Vistoriador Técnico">Vistoriador Técnico</option>
+                                <option value="Consultor de Serviços">Consultor de Serviços</option>
+                                <option value="Cliente / Motorista">Cliente / Motorista</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Motor de Enquadramento: Modelo + Operação + Medição -->
+                    <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-4 mb-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-navy-900 mb-1">Modelo do Veículo</label>
+                                <input type="text" id="modeloVeiculo" list="modelosSugeridos" placeholder="Ex: R 450 A6x2NA" oninput="aoAlterarModelo()" class="w-full bg-white border border-blue-300 rounded-lg px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600">
+                                <datalist id="modelosSugeridos">
+                                    <option value="R 450 A6x2NA (Plus DL Euro VI)">
+                                    <option value="R 450 A6x4 (Bitrem DL Euro VI)">
+                                    <option value="R 460 Super 6x2">
+                                    <option value="R 500 Super 6x2">
+                                    <option value="R 540 Super 6x4 Bitrem">
+                                    <option value="R 560 Super 6x4 Rodotrem">
+                                    <option value="R 460 Super B100 Biodiesel 6x2">
+                                    <option value="R 500 Super B100 Biodiesel 6x4">
+                                    <option value="G 370 / P 370 (4x2 / 6x2)">
+                                    <option value="P 320 Semipesado 9L">
+                                    <option value="P 280 Semipesado Motor DC07">
+                                    <option value="G 500 Off-Road Cana e Madeira">
+                                    <option value="G 540 Super Off-Road Mineração (750h)">
+                                    <option value="G 500 Off-Road Construção (300h)">
+                                </datalist>
+                            </div>
+
+                            <div class="sm:col-span-8">
+                                <label class="block text-[11px] font-bold text-navy-900 mb-1">Tipo de Operação (Boletim Scania 17012023 — 5ª Ed.)</label>
+                                <select id="tipoOperacao" onchange="aoAlterarMedicao()" class="w-full bg-white border border-blue-300 rounded-lg px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600">
+                                    <!-- Preenchido dinamicamente via JS -->
+                                </select>
+                            </div>
+
+                            <!-- Placas, Frota e Medidores -->
+                            <div class="sm:col-span-3">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Placa Cavalo / Caminhão</label>
+                                <input type="text" id="placaCaminhao" oninput="atualizarResumoCabecalho()" placeholder="ABC-1D23" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase font-mono font-semibold focus:outline-none focus:border-blue-600">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Frota Interna</label>
+                                <input type="text" id="frota" placeholder="Nº Frota" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Placa Implemento</label>
+                                <input type="text" id="placaImplemento" placeholder="Opcional" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase font-mono focus:outline-none focus:border-blue-600">
+                            </div>
+
+                            <!-- Campo Hodômetro KM -->
+                            <div class="sm:col-span-3" id="boxHodometro">
+                                <label class="block text-[11px] font-bold text-navy-900 mb-1" id="labelHodometro">Hodômetro Atual (KM) *</label>
+                                <input type="number" id="hodometroAtual" min="0" placeholder="Ex: 120000" oninput="aoAlterarMedicao()" class="w-full bg-white border-2 border-blue-600 rounded-lg px-3 py-2 text-sm font-extrabold text-navy-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                            </div>
+
+                            <!-- Campo Horímetro (h) ou Meses -->
+                            <div class="sm:col-span-2" id="boxHorimetro">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1" id="labelHorimetro">Horímetro (h)</label>
+                                <input type="number" id="horimetro" min="0" step="any" placeholder="Ex: 1500" oninput="aoAlterarMedicao()" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:border-blue-600">
+                            </div>
+
+                            <!-- Campo Meses (exibido somente para Operação Confinada -62) -->
+                            <div class="sm:col-span-2 hidden" id="boxMeses">
+                                <label class="block text-[11px] font-bold text-navy-900 mb-1">Tempo de Uso (Meses) *</label>
+                                <input type="number" id="mesesOperacao" min="0" step="0.5" placeholder="Ex: 12" oninput="aoAlterarMedicao()" class="w-full bg-white border-2 border-blue-600 rounded-lg px-3 py-2 text-sm font-extrabold text-navy-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Painel Visual de Enquadramento da Revisão -->
+                    <div class="bg-navy-900 text-white border border-navy-800 rounded-xl p-4 shadow-sm">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-white/15">
+                            <div class="flex items-center gap-4">
+                                <!-- Badge Colorido da Revisão -->
+                                <div id="badgeRevisao" class="w-16 h-16 rounded-2xl flex flex-col items-center justify-center border-2 bg-white/10 border-white/20 text-slate-300 shrink-0 shadow-sm transition-all">
+                                    <span class="text-[9px] font-bold uppercase tracking-wider leading-none">Rev.</span>
+                                    <span id="letraRevisao" class="text-3xl font-black leading-none mt-0.5">—</span>
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-200 bg-blue-500/20 border border-blue-400/30 px-2 py-0.5 rounded-md">
+                                            Enquadramento Automático
+                                        </span>
+                                        <span id="tagCicloNumero" class="hidden text-[10px] font-bold text-amber-200 bg-amber-500/20 border border-amber-400/30 px-2 py-0.5 rounded-md"></span>
+                                    </div>
+                                    <h4 id="tituloRevisaoIndicada" class="text-base sm:text-lg font-extrabold text-white mt-1">
+                                        Informe o Hodômetro (KM) para enquadrar a revisão
+                                    </h4>
+                                    <p id="detalheCiclo" class="text-xs text-slate-300 mt-0.5">
+                                        Opção -68 • Plus 450HP 6x2 • Lubrificante Motor: Scania Oil LDF-4
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Seletor Manual + Próxima Revisão -->
+                            <div class="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-2 shrink-0">
+                                <div class="w-full sm:w-auto">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-300 mb-0.5 no-print">Modo de Enquadramento</label>
+                                    <select id="revisaoManual" onchange="aoAlterarMedicao()" class="w-full sm:w-52 bg-navy-950 border border-white/20 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-blue-400 no-print">
+                                        <option value="AUTO">Automático (Pela Medição)</option>
+                                        <option value="R">Forçar Revisão R (Entrega)</option>
+                                        <option value="X">Forçar Revisão X (Intermediária)</option>
+                                        <option value="S">Forçar Revisão S (Simples)</option>
+                                        <option value="M">Forçar Revisão M (Média)</option>
+                                        <option value="L">Forçar Revisão L (Completa)</option>
+                                    </select>
+                                </div>
+                                <div id="boxProximaPrevisao" class="hidden text-xs font-semibold text-slate-200 bg-white/10 border border-white/15 rounded-lg px-3 py-1.5">
+                                    Próxima prevista: <strong id="textoProximaRevisao" class="text-amber-300">—</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Linha do Tempo Interativa do Ciclo -->
+                        <div class="mt-3">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Sequência Oficial do Ciclo (clique em um marco para simular):</span>
+                                <span id="notaEspecialPlano" class="text-[10px] font-semibold text-amber-300 hidden"></span>
+                            </div>
+                            <div id="timelineCiclo" class="flex flex-wrap gap-1.5">
+                                <!-- Renderizado via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SEÇÃO 2: PEÇAS E LUBRIFICANTES PREVISTOS ==================== -->
+                <div id="secaoPecas" class="hidden page-break-avoid">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-navy-900 pb-1.5 mb-3">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-900">
+                                2. Peças e Lubrificantes Previstos — <span id="nomeAbaRevisao" class="text-blue-700">Manutenção</span>
+                            </h3>
+                            <span id="contadorConferidos" class="text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">0/0 conferidos</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="tagOleoMotor" class="text-[11px] font-bold bg-blue-50 text-navy-900 border border-blue-200 px-2.5 py-0.5 rounded-md">
+                                Motor: LDF-4
+                            </span>
+                            <button onclick="adicionarItemAvulso()" class="no-print text-[11px] font-semibold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-md border border-blue-200 transition">
+                                + Item Avulso
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="p-2.5 font-bold w-28">Tipo</th>
+                                    <th class="p-2.5 font-bold w-24">Código</th>
+                                    <th class="p-2.5 font-bold">Descrição do Item</th>
+                                    <th class="p-2.5 font-bold text-center w-16">Qtd</th>
+                                    <th class="p-2.5 font-bold text-center w-20">OK</th>
+                                    <th class="p-2.5 font-bold w-44">Observação</th>
+                                    <th class="p-2.5 font-bold text-center w-10 no-print"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="corpoTabelaPecas" class="divide-y divide-slate-200 bg-white">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ==================== SEÇÃO 3: CONTROLE DE ÓLEO E FILTROS ==================== -->
+                <div class="page-break-avoid">
+                    <div class="flex items-center justify-between border-b-2 border-navy-900 pb-1.5 mb-3">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-900">
+                            3. Controle de Óleos e Filtros (Inspeção em Campo)
+                        </h3>
+                        <span class="text-[10px] font-semibold text-slate-500 hidden sm:inline">Ref. Boletim: MTF (G25/G33/GRS) • STO-2 (Diferencial)</span>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs min-w-[640px]">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="p-2.5 font-bold w-1/4">Componente</th>
+                                    <th class="p-2.5 font-bold w-1/4">Marca / Especificação</th>
+                                    <th class="p-2.5 font-bold w-1/5">Última Troca (Data/KM)</th>
+                                    <th class="p-2.5 font-bold w-1/5">Próxima Troca (Previsão)</th>
+                                    <th class="p-2.5 font-bold text-center w-24">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="p-2.5 font-semibold text-slate-800">Óleo do Motor</td>
+                                    <td class="p-2"><input type="text" id="marcaMotor" value="Scania Oil LDF-4" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs font-medium focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2"><input type="text" id="ultimaMotor" placeholder="Data ou KM" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2"><input type="text" id="proximaMotor" placeholder="Automático" class="w-full bg-blue-50/50 border border-blue-200 rounded-md px-2 py-1.5 text-xs font-bold text-navy-900 focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2 text-center">
+                                        <select id="statusMotor" onchange="colorirSelectStatus(this)" class="w-full bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md px-1.5 py-1.5 text-xs font-bold focus:outline-none">
+                                            <option value="OK">OK</option>
+                                            <option value="Atenção">Atenção</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="p-2.5 font-semibold text-slate-800">Óleo Caixa de Câmbio</td>
+                                    <td class="p-2"><input type="text" id="marcaCambio" value="Scania Oil MTF" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs font-medium focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2"><input type="text" id="ultimaCambio" placeholder="Data ou KM" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2"><input type="text" id="proximaCambio" placeholder="Previsão KM" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2 text-center">
+                                        <select id="statusCambio" onchange="colorirSelectStatus(this)" class="w-full bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md px-1.5 py-1.5 text-xs font-bold focus:outline-none">
+                                            <option value="OK">OK</option>
+                                            <option value="Atenção">Atenção</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="p-2.5 font-semibold text-slate-800">Óleo Diferencial</td>
+                                    <td class="p-2"><input type="text" id="marcaDiferencial" value="Scania Oil STO-2" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs font-medium focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2"><input type="text" id="ultimaDiferencial" placeholder="Data ou KM" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2"><input type="text" id="proximaDiferencial" placeholder="Previsão KM" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2 text-center">
+                                        <select id="statusDiferencial" onchange="colorirSelectStatus(this)" class="w-full bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md px-1.5 py-1.5 text-xs font-bold focus:outline-none">
+                                            <option value="OK">OK</option>
+                                            <option value="Atenção">Atenção</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="p-2.5 font-semibold text-slate-800">Filtros (Óleo / Comb. / Ar)</td>
+                                    <td class="p-2"><input type="text" id="marcaFiltros" placeholder="Original Scania / Ref." class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2"><input type="text" id="ultimaFiltros" placeholder="Data ou KM" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2"><input type="text" id="proximaFiltros" placeholder="Previsão KM" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2 text-center">
+                                        <select id="statusFiltros" onchange="colorirSelectStatus(this)" class="w-full bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md px-1.5 py-1.5 text-xs font-bold focus:outline-none">
+                                            <option value="OK">OK</option>
+                                            <option value="Atenção">Atenção</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="p-2.5 font-semibold text-slate-800">Filtro Secador de Ar (APU)</td>
+                                    <td class="p-2"><input type="text" id="marcaSecador" placeholder="Original Scania / Ref." class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2"><input type="text" id="ultimaSecador" placeholder="Data ou KM" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2"><input type="text" id="proximaSecador" placeholder="Previsão KM" class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                    <td class="p-2 text-center">
+                                        <select id="statusSecador" onchange="colorirSelectStatus(this)" class="w-full bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md px-1.5 py-1.5 text-xs font-bold focus:outline-none">
+                                            <option value="OK">OK</option>
+                                            <option value="Atenção">Atenção</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ==================== SEÇÃO 4: VERIFICAÇÃO GERAL (4 PONTOS) ==================== -->
+                <div class="page-break-avoid">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b-2 border-navy-900 pb-1.5 mb-3">
+                        4. Verificação Geral do Veículo (4 Pontos Essenciais)
+                    </h3>
+                    <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs min-w-[600px]">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="p-2.5 font-bold w-1/4">Sistema / Item</th>
+                                    <th class="p-2.5 font-bold w-1/3">O que observar</th>
+                                    <th class="p-2.5 font-bold text-center w-28">Situação</th>
+                                    <th class="p-2.5 font-bold w-1/3">Observação / Defeito</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="p-2.5 font-semibold text-slate-800">1. Vazamentos</td>
+                                    <td class="p-2.5 text-slate-600">Motor, câmbio, diferencial, mangueiras e ar</td>
+                                    <td class="p-2 text-center">
+                                        <select id="chk1" onchange="colorirSelectStatus(this)" class="w-full bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md px-2 py-1.5 text-xs font-bold focus:outline-none">
+                                            <option value="OK">OK</option>
+                                            <option value="Atenção">Atenção</option>
+                                        </select>
+                                    </td>
+                                    <td class="p-2"><input type="text" id="obs1" placeholder="Detalhes..." class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="p-2.5 font-semibold text-slate-800">2. Sistema de Freios</td>
+                                    <td class="p-2.5 text-slate-600">Lonas/pastilhas, válvulas e drenagem do ar</td>
+                                    <td class="p-2 text-center">
+                                        <select id="chk2" onchange="colorirSelectStatus(this)" class="w-full bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md px-2 py-1.5 text-xs font-bold focus:outline-none">
+                                            <option value="OK">OK</option>
+                                            <option value="Atenção">Atenção</option>
+                                        </select>
+                                    </td>
+                                    <td class="p-2"><input type="text" id="obs2" placeholder="Detalhes..." class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="p-2.5 font-semibold text-slate-800">3. Pneus e Rodagem</td>
+                                    <td class="p-2.5 text-slate-600">Calibragem, sulcos (TWI) e estepe</td>
+                                    <td class="p-2 text-center">
+                                        <select id="chk3" onchange="colorirSelectStatus(this)" class="w-full bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md px-2 py-1.5 text-xs font-bold focus:outline-none">
+                                            <option value="OK">OK</option>
+                                            <option value="Atenção">Atenção</option>
+                                        </select>
+                                    </td>
+                                    <td class="p-2"><input type="text" id="obs3" placeholder="Detalhes..." class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="p-2.5 font-semibold text-slate-800">4. Painel e Elétrica</td>
+                                    <td class="p-2.5 text-slate-600">Luzes de alerta no painel, faróis e setas</td>
+                                    <td class="p-2 text-center">
+                                        <select id="chk4" onchange="colorirSelectStatus(this)" class="w-full bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md px-2 py-1.5 text-xs font-bold focus:outline-none">
+                                            <option value="OK">OK</option>
+                                            <option value="Atenção">Atenção</option>
+                                        </select>
+                                    </td>
+                                    <td class="p-2"><input type="text" id="obs4" placeholder="Detalhes..." class="w-full bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ==================== SEÇÃO 5: REGISTRO FOTOGRÁFICO OBRIGATÓRIO ==================== -->
+                <div id="secaoFotos" class="page-break-avoid">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-navy-900 pb-1.5 mb-3">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-900">
+                            5. Registro Fotográfico <span class="text-rose-600">(Obrigatório)</span>
+                        </h3>
+                        <span id="contadorFotos" class="text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">0/4 obrigatórias</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div id="slot-motorDireito"></div>
+                        <div id="slot-motorEsquerdo"></div>
+                        <div id="slot-frentePlaca"></div>
+                        <div id="slot-pecasTrocadas"></div>
+                    </div>
+                </div>
+
+                <!-- ==================== SEÇÃO 6: OBSERVAÇÕES E ASSINATURAS ==================== -->
+                <div class="page-break-avoid">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b-2 border-navy-900 pb-1.5 mb-3">
+                        6. Observações Técnicas e Assinaturas
+                    </h3>
+                    <textarea id="observacoesGerais" rows="3" placeholder="Anotações técnicas, pendências identificadas, recomendações para a próxima parada (anexar foto do painel e etiqueta de óleo)..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 mb-6"></textarea>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-4">
+                        <div class="text-center">
+                            <div class="h-10 border-b border-slate-400 mb-1.5"></div>
+                            <div class="text-xs font-bold text-slate-800">Assinatura do Cliente / Responsável</div>
+                            <div class="text-[10px] text-slate-500">Ciente das condições e recomendações técnicas</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="h-10 border-b border-slate-400 mb-1.5"></div>
+                            <div class="text-xs font-bold text-slate-800">Assinatura do Vistoriador Técnico</div>
+                            <div class="text-[10px] text-slate-500">Responsável pela vistoria preventiva</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- ABA 2: TABELA BOLETIM SCANIA EURO VI (CAMINHÕES)             -->
+        <!-- ============================================================ -->
+        <section id="aba-boletim" class="hidden space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-navy-900">Tabela de Planos Periódicos (Caminhões) — Boletim 17012023 (5ª Ed.)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Consulte todos os 17 planos oficiais de caminhões Euro VI e clique em "Aplicar na Ficha" para enquadrar imediatamente.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="buscaBoletim" oninput="renderizarTabelaBoletim()" placeholder="Buscar opção (-68), modelo, B100, off-road..." class="w-full sm:w-64 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-medium focus:bg-white focus:outline-none focus:border-blue-600">
+                        <select id="filtroPlataforma" onchange="renderizarTabelaBoletim()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-600">
+                            <option value="TODAS">Todas as Operações (17 Planos)</option>
+                            <option value="DL">Plataforma DL Euro VI (LDF-4)</option>
+                            <option value="SUPER">Plataforma SUPER Euro VI (LDF-5)</option>
+                            <option value="B100">Biodiesel B100</option>
+                            <option value="OFFROAD">Off-Road / Operação Confinada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Notas Técnicas do Boletim -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+                        <div class="text-[11px] font-extrabold text-navy-900 uppercase">Lubrificantes Motor</div>
+                        <p class="text-xs text-slate-700 mt-1"><strong>DL Euro VI:</strong> LDF-4 • <strong>SUPER Euro VI:</strong> LDF-5. Não é aprovada a inversão entre plataformas.</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                        <div class="text-[11px] font-extrabold text-amber-900 uppercase">Transmissão &amp; Diferencial</div>
+                        <p class="text-xs text-slate-700 mt-1"><strong>G25/G33/GRS:</strong> Scania Oil MTF • <strong>Diferencial:</strong> Scania Oil STO-2.</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                        <div class="text-[11px] font-extrabold text-emerald-900 uppercase">Biodiesel B100 &amp; DC07</div>
+                        <p class="text-xs text-slate-700 mt-1">B100 exclusivo SUPER (-76 / -77, FPC 4275A). Motor DC07 máx. 45.000 km (-78).</p>
+                    </div>
+                </div>
+
+                <!-- Tabela de Planos -->
+                <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse text-xs min-w-[780px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                <th class="p-3 font-bold w-20">Opção</th>
+                                <th class="p-3 font-bold w-32">Plataforma</th>
+                                <th class="p-3 font-bold">Características de Operação</th>
+                                <th class="p-3 font-bold w-28">Intervalo</th>
+                                <th class="p-3 font-bold">Sequência de Revisões</th>
+                                <th class="p-3 font-bold text-center w-28">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoTabelaBoletim" class="divide-y divide-slate-200 bg-white">
+                            <!-- Renderizado via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- ABA 3: HISTÓRICO DE RELATÓRIOS (LOCALSTORAGE)                -->
+        <!-- ============================================================ -->
+        <section id="aba-historico" class="hidden space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-navy-900">Histórico de Vistorias Salvas</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Relatórios armazenados localmente neste navegador. Você pode reabrir, duplicar ou excluir registros.</p>
+                    </div>
+                    <input type="text" id="buscaHistorico" oninput="renderizarHistorico()" placeholder="Filtrar por cliente, placa ou OS..." class="w-full sm:w-64 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-medium focus:bg-white focus:outline-none focus:border-blue-600">
+                </div>
+
+                <div id="listaHistorico" class="space-y-3">
+                    <!-- Renderizado via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer discreto -->
+    <footer class="border-t border-slate-200 bg-white py-3 px-4 text-center text-[11px] text-slate-500 no-print">
+        Sistema Corporativo de Vistoria Preventiva • Baseado no Boletim de Serviços Scania 17012023 (5ª Ed. Euro VI)
+    </footer>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- ==================== MODAL DE CONFIRMAÇÃO CUSTOMIZADO ==================== -->
+    <div id="modalConfirmacao" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5">
+            <h3 id="modalTitulo" class="text-base font-extrabold text-navy-900">Confirmar Ação</h3>
+            <p id="modalMensagem" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="fecharModalConfirmacao()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    Cancelar
+                </button>
+                <button id="btnConfirmarModal" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LÓGICA DA APLICAÇÃO ==================== -->
+    <script>
+        /* =========================================================================
+           1. BASE COMPLETA DO BOLETIM DE SERVIÇOS SCANIA 17012023 (5ª ED. EURO VI)
+           ========================================================================= */
+        const PLANOS_SCANIA = {
+            // --- PLATAFORMA DL EURO VI (LDF-4) ---
+            DL_68: {
+                codigo: "-68", plataforma: "DL", nomePlataforma: "DL Euro VI",
+                nome: "Plus 450HP 6x2 (45 a 58,5t)", intervalo: "40.000 km", oleo: "LDF-4", unidade: "km", cicloMax: 160000,
+                etapas: [
+                    { valor: 10000, rev: "R" }, { valor: 20000, rev: "X" }, { valor: 40000, rev: "S" },
+                    { valor: 60000, rev: "X" }, { valor: 80000, rev: "M" }, { valor: 100000, rev: "X" },
+                    { valor: 120000, rev: "S" }, { valor: 140000, rev: "X" }, { valor: 160000, rev: "L" }
+                ]
+            },
+            DL_69: {
+                codigo: "-69", plataforma: "DL", nomePlataforma: "DL Euro VI",
+                nome: "Bitrem / 6x4 (58,5 a 74t)", intervalo: "30.000 km", oleo: "LDF-4", unidade: "km", cicloMax: 120000,
+                etapas: [
+                    { valor: 10000, rev: "R" }, { valor: 15000, rev: "X" }, { valor: 30000, rev: "S" },
+                    { valor: 45000, rev: "X" }, { valor: 60000, rev: "M" }, { valor: 75000, rev: "X" },
+                    { valor: 90000, rev: "S" }, { valor: 105000, rev: "X" }, { valor: 120000, rev: "L" }
+                ]
+            },
+            DL_71: {
+                codigo: "-71", plataforma: "DL", nomePlataforma: "DL Euro VI",
+                nome: "Rodotrem/Bitrem Alta Solicitação (<1,9 km/L)", intervalo: "20.000 km", oleo: "LDF-4", unidade: "km", cicloMax: 80000,
+                etapas: [
+                    { valor: 10000, rev: "R" }, { valor: 10000, rev: "X" }, { valor: 20000, rev: "S" },
+                    { valor: 30000, rev: "X" }, { valor: 40000, rev: "M" }, { valor: 50000, rev: "X" },
+                    { valor: 60000, rev: "S" }, { valor: 70000, rev: "X" }, { valor: 80000, rev: "L" }
+                ]
+            },
+            DL_72: {
+                codigo: "-72", plataforma: "DL", nomePlataforma: "DL Euro VI",
+                nome: "4x2 / 6x2 Scania 370HP (16 a 43t)", intervalo: "40.000 km", oleo: "LDF-4", unidade: "km", cicloMax: 160000,
+                etapas: [
+                    { valor: 10000, rev: "R" }, { valor: 20000, rev: "X" }, { valor: 40000, rev: "S" },
+                    { valor: 60000, rev: "X" }, { valor: 80000, rev: "M" }, { valor: 100000, rev: "X" },
+                    { valor: 120000, rev: "S" }, { valor: 140000, rev: "X" }, { valor: 160000, rev: "L" }
+                ]
+            },
+            DL_67: {
+                codigo: "-67", plataforma: "DL", nomePlataforma: "DL Euro VI",
+                nome: "Semipesado 9L (16 a 29t)", intervalo: "60.000 km", oleo: "LDF-4", unidade: "km", cicloMax: 240000,
+                etapas: [
+                    { valor: 20000, rev: "R" }, { valor: 30000, rev: "X" }, { valor: 60000, rev: "S" },
+                    { valor: 90000, rev: "X" }, { valor: 120000, rev: "M" }, { valor: 150000, rev: "X" },
+                    { valor: 180000, rev: "S" }, { valor: 210000, rev: "X" }, { valor: 240000, rev: "L" }
+                ]
+            },
+            DL_78: {
+                codigo: "-78", plataforma: "DL", nomePlataforma: "DL Euro VI",
+                nome: "Semipesado Motor DC07 (16 a 29t)", intervalo: "45.000 km", oleo: "LDF-4", unidade: "km", cicloMax: 180000,
+                nota: "Revisão X recomendada se consumo < 3,5 km/L",
+                etapas: [
+                    { valor: 20000, rev: "R" }, { valor: 20000, rev: "X" }, { valor: 45000, rev: "S" },
+                    { valor: 67500, rev: "X" }, { valor: 90000, rev: "M" }, { valor: 112500, rev: "X" },
+                    { valor: 135000, rev: "S" }, { valor: 157500, rev: "X" }, { valor: 180000, rev: "L" }
+                ]
+            },
+            DL_74: {
+                codigo: "-74", plataforma: "DL", nomePlataforma: "DL Euro VI",
+                nome: "Off-Road Cana e Madeira (9 eixos)", intervalo: "20.000 km", oleo: "LDF-4", unidade: "km", cicloMax: 80000,
+                etapas: [
+                    { valor: 10000, rev: "R" }, { valor: 10000, rev: "X" }, { valor: 20000, rev: "S" },
+                    { valor: 30000, rev: "X" }, { valor: 40000, rev: "M" }, { valor: 50000, rev: "X" },
+                    { valor: 60000, rev: "S" }, { valor: 70000, rev: "X" }, { valor: 80000, rev: "L" }
+                ]
+            },
+            DL_61: {
+                codigo: "-61", plataforma: "DL", nomePlataforma: "DL Euro VI",
+                nome: "Off-Road Construção e Mineração (300h)", intervalo: "300 h", oleo: "LDF-4", unidade: "h", cicloMax: 1200,
+                nota: "Controle realizado pelo Horímetro (h)",
+                etapas: [
+                    { valor: 150, rev: "R" }, { valor: 150, rev: "X" }, { valor: 300, rev: "S" },
+                    { valor: 450, rev: "X" }, { valor: 600, rev: "M" }, { valor: 750, rev: "X" },
+                    { valor: 900, rev: "S" }, { valor: 1050, rev: "X" }, { valor: 1200, rev: "L" }
+                ]
+            },
+            DL_63: {
+                codigo: "-63", plataforma: "DL", nomePlataforma: "DL Euro VI",
+                nome: "Off-Road Mineração/Construção (500h com XXX)", intervalo: "500 h", oleo: "LDF-4", unidade: "h", cicloMax: 3000,
+                nota: "Controle por Horímetro (h) com intermediárias XXX",
+                etapas: [
+                    { valor: 500, rev: "R" }, { valor: 500, rev: "S" }, { valor: 1000, rev: "S" },
+                    { valor: 1500, rev: "M" }, { valor: 2000, rev: "S" }, { valor: 2500, rev: "S" },
+                    { valor: 3000, rev: "L" }
+                ]
+            },
+            DL_62: {
+                codigo: "-62", plataforma: "DL", nomePlataforma: "DL Euro VI",
+                nome: "Operação Confinada (KM mensal < 5.000 km)", intervalo: "6 meses", oleo: "LDF-4", unidade: "m", cicloMax: 24,
+                nota: "Controle por Tempo de Operação (Meses)",
+                etapas: [
+                    { valor: 1.5, rev: "R" }, { valor: 6, rev: "S" }, { valor: 12, rev: "M" },
+                    { valor: 18, rev: "S" }, { valor: 24, rev: "L" }
+                ]
+            },
+
+            // --- PLATAFORMA SUPER EURO VI (LDF-5) ---
+            SUP_56: {
+                codigo: "-56", plataforma: "SUPER", nomePlataforma: "SUPER Euro VI",
+                nome: "Super 4x2 / 6x2 (45 a 58,5t)", intervalo: "45.000 km", oleo: "LDF-5", unidade: "km", cicloMax: 180000,
+                etapas: [
+                    { valor: 20000, rev: "R" }, { valor: 45000, rev: "S" }, { valor: 90000, rev: "M" },
+                    { valor: 135000, rev: "S" }, { valor: 180000, rev: "L" }
+                ]
+            },
+            SUP_57: {
+                codigo: "-57", plataforma: "SUPER", nomePlataforma: "SUPER Euro VI",
+                nome: "Super Bitrem / 6x4 (54,5 a 74t)", intervalo: "40.000 km", oleo: "LDF-5", unidade: "km", cicloMax: 160000,
+                etapas: [
+                    { valor: 20000, rev: "R" }, { valor: 40000, rev: "S" }, { valor: 80000, rev: "M" },
+                    { valor: 120000, rev: "S" }, { valor: 160000, rev: "L" }
+                ]
+            },
+            SUP_59: {
+                codigo: "-59", plataforma: "SUPER", nomePlataforma: "SUPER Euro VI",
+                nome: "Super Rodotrem/Bitrem Alta Solicitação (<1,9 km/L)", intervalo: "30.000 km", oleo: "LDF-5", unidade: "km", cicloMax: 120000,
+                etapas: [
+                    { valor: 20000, rev: "R" }, { valor: 30000, rev: "S" }, { valor: 60000, rev: "M" },
+                    { valor: 90000, rev: "S" }, { valor: 120000, rev: "L" }
+                ]
+            },
+            SUP_60: {
+                codigo: "-60", plataforma: "SUPER", nomePlataforma: "SUPER Euro VI",
+                nome: "Super Off-Road Cana e Madeira (9 eixos)", intervalo: "20.000 km", oleo: "LDF-5", unidade: "km", cicloMax: 80000,
+                etapas: [
+                    { valor: 10000, rev: "R" }, { valor: 10000, rev: "X" }, { valor: 20000, rev: "S" },
+                    { valor: 30000, rev: "X" }, { valor: 40000, rev: "M" }, { valor: 50000, rev: "X" },
+                    { valor: 60000, rev: "S" }, { valor: 70000, rev: "X" }, { valor: 80000, rev: "L" }
+                ]
+            },
+            SUP_73: {
+                codigo: "-73", plataforma: "SUPER", nomePlataforma: "SUPER Euro VI",
+                nome: "Super Off-Road Mineração/Construção (750h com XXX)", intervalo: "750 h", oleo: "LDF-5", unidade: "h", cicloMax: 4500,
+                nota: "Controle por Horímetro (h) com intermediárias XXX",
+                etapas: [
+                    { valor: 750, rev: "R" }, { valor: 750, rev: "S" }, { valor: 1500, rev: "S" },
+                    { valor: 2250, rev: "M" }, { valor: 3000, rev: "S" }, { valor: 3750, rev: "S" },
+                    { valor: 4500, rev: "L" }
+                ]
+            },
+            SUP_76: {
+                codigo: "-76", plataforma: "SUPER", nomePlataforma: "SUPER Euro VI",
+                nome: "Super Biodiesel B100 4x2/6x2 (45 a 58,5t)", intervalo: "40.000 km", oleo: "LDF-5", unidade: "km", cicloMax: 160000,
+                nota: "Exclusivo B100 (Variante FPC 4275A)",
+                etapas: [
+                    { valor: 20000, rev: "R" }, { valor: 20000, rev: "X" }, { valor: 40000, rev: "S" },
+                    { valor: 60000, rev: "X" }, { valor: 80000, rev: "M" }, { valor: 100000, rev: "X" },
+                    { valor: 120000, rev: "S" }, { valor: 140000, rev: "X" }, { valor: 160000, rev: "L" }
+                ]
+            },
+            SUP_77: {
+                codigo: "-77", plataforma: "SUPER", nomePlataforma: "SUPER Euro VI",
+                nome: "Super Biodiesel B100 Bitrem/6x4 (54,5 a 74t)", intervalo: "30.000 km", oleo: "LDF-5", unidade: "km", cicloMax: 120000,
+                nota: "Exclusivo B100 (Variante FPC 4275A)",
+                etapas: [
+                    { valor: 20000, rev: "R" }, { valor: 20000, rev: "X" }, { valor: 30000, rev: "S" },
+                    { valor: 45000, rev: "X" }, { valor: 60000, rev: "M" }, { valor: 75000, rev: "X" },
+                    { valor: 90000, rev: "S" }, { valor: 105000, rev: "X" }, { valor: 120000, rev: "L" }
+                ]
+            }
+        };
+
+        /* =========================================================================
+           2. DADOS PADRÃO DE PEÇAS E LUBRIFICANTES (R 450 A6x2NA)
+           ========================================================================= */
+        const PECAS_PADRAO_R450 = {
+            R: [
+                { tipo: "INSPEÇÃO", codigo: "REV-R", descricao: "Revisão de Entrega / Amaciamento (aperto, níveis, vazamentos e diagnóstico eletrônico)", qtd: 1 }
+            ],
+            X: [
+                { tipo: "PEÇAS", codigo: "2625884", descricao: "Jogo de reparo", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2878847", descricao: "Kit de filtros", qtd: 1 },
+                { tipo: "LUBRIFICANTES", codigo: "3142034", descricao: "ÓLEO MOTOR (LDF-4 / LDF-5)", qtd: 41 },
+                { tipo: "LUBRIFICANTES", codigo: "2453972", descricao: "GRAXA DE USO GERAL SCANIA", qtd: 1 }
+            ],
+            S: [
+                { tipo: "PEÇAS", codigo: "750226", descricao: "Anel de vedação-O", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "1328242", descricao: "Anel de vedação-O", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2419091", descricao: "Arruela de vedação", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2625884", descricao: "Jogo de reparo", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2878847", descricao: "Kit de filtros", qtd: 1 },
+                { tipo: "LUBRIFICANTES", codigo: "3142034", descricao: "ÓLEO MOTOR (LDF-4 / LDF-5)", qtd: 41 },
+                { tipo: "LUBRIFICANTES", codigo: "2453972", descricao: "GRAXA DE USO GERAL SCANIA", qtd: 1 }
+            ],
+            M: [
+                { tipo: "PEÇAS", codigo: "750226", descricao: "Anel de vedação-O", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "1328242", descricao: "Anel de vedação-O", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2419091", descricao: "Arruela de vedação", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2095029", descricao: "Filtro de ar da cabina", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2625884", descricao: "Jogo de reparo", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2731875", descricao: "Jogo de reparo", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2878847", descricao: "Kit de filtros", qtd: 1 },
+                { tipo: "LUBRIFICANTES", codigo: "3142034", descricao: "ÓLEO MOTOR (LDF-4 / LDF-5)", qtd: 41 },
+                { tipo: "LUBRIFICANTES", codigo: "2453972", descricao: "GRAXA DE USO GERAL SCANIA // 180KG", qtd: 1 }
+            ],
+            L: [
+                { tipo: "PEÇAS", codigo: "349419", descricao: "Anel de vedação-O", qtd: 2 },
+                { tipo: "PEÇAS", codigo: "750226", descricao: "Anel de vedação-O", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "1328242", descricao: "Anel de vedação-O", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2001228", descricao: "Arruela de vedação", qtd: 2 },
+                { tipo: "PEÇAS", codigo: "2419091", descricao: "Arruela de vedação", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2240905", descricao: "Filtro", qtd: 2 },
+                { tipo: "PEÇAS", codigo: "2829529", descricao: "Filtro de ar", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2829531", descricao: "Filtro de ar", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2095029", descricao: "Filtro de ar da cabina", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2002705", descricao: "Filtro de óleo", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2625884", descricao: "Jogo de reparo", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2731875", descricao: "Jogo de reparo", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2655854", descricao: "Kit de filtros", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2878847", descricao: "Kit de filtros", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "1893214", descricao: "Kit de manutenção", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "2134356", descricao: "Kit de manutenção", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "3248365", descricao: "Kit de manutenção", qtd: 1 },
+                { tipo: "PEÇAS", codigo: "1762704", descricao: "Vedante", qtd: 1 },
+                { tipo: "LUBRIFICANTES", codigo: "3142034", descricao: "ÓLEO MOTOR (LDF-4 / LDF-5)", qtd: 41 },
+                { tipo: "LUBRIFICANTES", codigo: "2453972", descricao: "GRAXA DE USO GERAL SCANIA // 180KG", qtd: 1 }
+            ]
+        };
+
+        const ESTILOS_REVISAO = {
+            R: { badge: "bg-slate-700 text-white border-slate-800", pill: "bg-slate-200 text-slate-800", nome: "Revisão R — Entrega / Amaciamento" },
+            X: { badge: "bg-sky-600 text-white border-sky-700", pill: "bg-sky-100 text-sky-900", nome: "Revisão X — Intermediária" },
+            S: { badge: "bg-emerald-600 text-white border-emerald-700", pill: "bg-emerald-100 text-emerald-900", nome: "Revisão S — Simples" },
+            M: { badge: "bg-amber-500 text-white border-amber-600", pill: "bg-amber-100 text-amber-900", nome: "Revisão M — Média" },
+            L: { badge: "bg-rose-600 text-white border-rose-700", pill: "bg-rose-100 text-rose-900", nome: "Revisão L — Completa / Grande" }
+        };
+
+        // Estado global da aplicação
+        const pecasAtivas = PECAS_PADRAO_R450;
+        let revisaoEnquadrada = null;
+        let estadoPecasUI = [];          // Mantém checks e observações dos itens renderizados
+        let chaveListaPecas = null;      // "REV|OLEO" da lista carregada (evita resetar a lista a cada tecla)
+        let marcoForcadoIdx = null;      // Marco clicado na linha do tempo
+        let ultimoOleoAplicado = null;
+        let ultimoTextoProx = null;
+        let callbackModalConfirmacao = null;
+
+        const FOTOS_CONFIG = [
+            { key: "motorDireito",  titulo: "Motor — Lado Direito",              dica: "Foto geral do motor pelo lado direito" },
+            { key: "motorEsquerdo", titulo: "Motor — Lado Esquerdo",             dica: "Foto geral do motor pelo lado esquerdo" },
+            { key: "frentePlaca",   titulo: "Frente do Veículo (com placa)",     dica: "Placa dianteira legível" },
+            { key: "pecasTrocadas", titulo: "Peças Trocadas", multiplo: true,    dica: "Mínimo 1 foto, máximo 6" }
+        ];
+        const MAX_FOTOS_PECAS = 6;
+        function fotosVazias() { return { motorDireito: null, motorEsquerdo: null, frentePlaca: null, pecasTrocadas: [] }; }
+        let fotos = fotosVazias();
+        let destacarFotos = false;
+
+        function hojeLocalISO() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+
+        const STORAGE_KEY = "scania_vistorias_euro6_v1";
+
+        /* =========================================================================
+           3. INICIALIZAÇÃO
+           ========================================================================= */
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("dataVistoria").value = hojeLocalISO();
+            popularSelectOperacoes();
+            renderizarTabelaBoletim();
+            atualizarContadorHistorico();
+            renderizarFotos();
+            calcularRevisaoAutomatica();
+        });
+
+        function popularSelectOperacoes() {
+            const select = document.getElementById("tipoOperacao");
+            const grupos = {
+                DL: { label: "Plataforma DL Euro VI (Óleo Motor: LDF-4)", items: [] },
+                SUPER: { label: "Plataforma SUPER Euro VI (Óleo Motor: LDF-5)", items: [] }
+            };
+
+            Object.entries(PLANOS_SCANIA).forEach(([key, plano]) => {
+                const seq = plano.etapas.map(e => e.rev).join("-");
+                grupos[plano.plataforma].items.push(
+                    `<option value="${key}">Opção ${plano.codigo} | ${plano.nome} — ${plano.intervalo} [${seq}]</option>`
+                );
+            });
+
+            select.innerHTML = Object.values(grupos).map(g =>
+                `<optgroup label="${g.label}">${g.items.join("")}</optgroup>`
+            ).join("");
+            select.value = "DL_68";
+        }
+
+        /* =========================================================================
+           4. NAVEGAÇÃO POR ABAS
+           ========================================================================= */
+        function trocarAba(aba) {
+            ["ficha", "boletim", "historico"].forEach(id => {
+                document.getElementById(`aba-${id}`).classList.toggle("hidden", id !== aba);
+                const btn = document.getElementById(`tab-btn-${id}`);
+                if (id === aba) {
+                    btn.classList.add("bg-white", "text-navy-900", "shadow-sm");
+                    btn.classList.remove("text-slate-600");
+                } else {
+                    btn.classList.remove("bg-white", "text-navy-900", "shadow-sm");
+                    btn.classList.add("text-slate-600");
+                }
+            });
+            if (aba === "historico") renderizarHistorico();
+        }
+
+        /* =========================================================================
+           5. MOTOR DE ENQUADRAMENTO AUTOMÁTICO
+           ========================================================================= */
+        function aoAlterarModelo() {
+            const modelo = document.getElementById("modeloVeiculo").value.toUpperCase();
+            const selectOp = document.getElementById("tipoOperacao");
+            if (!modelo.trim()) return;
+
+            if (modelo.includes("SUPER") || modelo.includes("460") || modelo.includes("560")) {
+                if (modelo.includes("B100") || modelo.includes("BIODIESEL")) {
+                    selectOp.value = (modelo.includes("6X4") || modelo.includes("BITREM")) ? "SUP_77" : "SUP_76";
+                } else if (modelo.includes("MINERA") || modelo.includes("750")) {
+                    selectOp.value = "SUP_73";
+                } else if (modelo.includes("OFF") || modelo.includes("CANA") || modelo.includes("MADEIRA")) {
+                    selectOp.value = "SUP_60";
+                } else if (modelo.includes("RODOTREM")) {
+                    selectOp.value = "SUP_59";
+                } else if (modelo.includes("6X4") || modelo.includes("BITREM") || modelo.includes("540") || modelo.includes("560")) {
+                    selectOp.value = "SUP_57";
+                } else {
+                    selectOp.value = "SUP_56";
+                }
+            } else {
+                if (modelo.includes("CONFIN")) selectOp.value = "DL_62";
+                else if (modelo.includes("500H") || modelo.includes("MINERA")) selectOp.value = "DL_63";
+                else if (modelo.includes("300H") || modelo.includes("CONSTRU")) selectOp.value = "DL_61";
+                else if (modelo.includes("DC07") || modelo.includes("280") || modelo.includes("260") || modelo.includes("220")) selectOp.value = "DL_78";
+                else if (modelo.includes("320") || modelo.includes("9L") || modelo.includes("SEMIPESADO")) selectOp.value = "DL_67";
+                else if (modelo.includes("370")) selectOp.value = "DL_72";
+                else if (modelo.includes("OFF") || modelo.includes("CANA") || modelo.includes("MADEIRA")) selectOp.value = "DL_74";
+                else if (modelo.includes("RODOTREM")) selectOp.value = "DL_71";
+                else if (modelo.includes("6X4") || modelo.includes("BITREM")) selectOp.value = "DL_69";
+                else if (modelo.includes("450") || modelo.includes("6X2")) selectOp.value = "DL_68";
+            }
+
+            calcularRevisaoAutomatica();
+        }
+
+        function formatarMarco(valor, unidade) {
+            if (unidade === "km") return (valor >= 1000 ? (valor / 1000) + "k" : valor);
+            if (unidade === "h") return valor + "h";
+            if (unidade === "m") return valor === 1.5 ? "6 sem" : valor + "m";
+            return String(valor);
+        }
+
+        function formatarValorExtenso(valor, unidade) {
+            if (unidade === "km") return `${Number(valor).toLocaleString("pt-BR")} km`;
+            if (unidade === "h") return `${Number(valor).toLocaleString("pt-BR")} h`;
+            if (unidade === "m") return valor === 1.5 ? "6 semanas (1,5 mês)" : `${valor} meses`;
+            return String(valor);
+        }
+
+        function ajustarCamposPorUnidade(unidade) {
+            const boxHodo = document.getElementById("boxHodometro");
+            const boxHori = document.getElementById("boxHorimetro");
+            const boxMeses = document.getElementById("boxMeses");
+            const inpHodo = document.getElementById("hodometroAtual");
+            const inpHori = document.getElementById("horimetro");
+            const lblHodo = document.getElementById("labelHodometro");
+            const lblHori = document.getElementById("labelHorimetro");
+
+            // Reseta destaques
+            inpHodo.className = "w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:border-blue-600";
+            inpHori.className = "w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:border-blue-600";
+            lblHodo.innerText = "Hodômetro Atual (KM)";
+            lblHodo.className = "block text-[11px] font-bold text-slate-600 mb-1";
+            lblHori.innerText = "Horímetro (h)";
+            lblHori.className = "block text-[11px] font-bold text-slate-600 mb-1";
+            boxMeses.classList.add("hidden");
+            boxHori.classList.remove("hidden");
+
+            if (unidade === "km") {
+                lblHodo.innerText = "Hodômetro Atual (KM) *";
+                lblHodo.className = "block text-[11px] font-bold text-navy-900 mb-1";
+                inpHodo.className = "w-full bg-white border-2 border-blue-600 rounded-lg px-3 py-2 text-sm font-extrabold text-navy-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30";
+            } else if (unidade === "h") {
+                lblHori.innerText = "Horímetro (h) *";
+                lblHori.className = "block text-[11px] font-bold text-navy-900 mb-1";
+                inpHori.className = "w-full bg-white border-2 border-blue-600 rounded-lg px-3 py-2 text-sm font-extrabold text-navy-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30";
+            } else if (unidade === "m") {
+                boxHori.classList.add("hidden");
+                boxMeses.classList.remove("hidden");
+            }
+        }
+
+        /* Gera a sequência completa de marcos (1º ciclo com R + ciclos seguintes sem R),
+           cobrindo sempre um ciclo além da medição para existir "próxima revisão". */
+        function gerarMarcos(plano, ate) {
+            const marcos = plano.etapas.map(e => ({ valor: e.valor, rev: e.rev, ciclo: 1 }));
+            const ciclicas = plano.etapas.filter(e => e.rev !== "R");
+            let ciclo = 2;
+            while (marcos[marcos.length - 1].valor <= ate + plano.cicloMax) {
+                const c = ciclo;
+                ciclicas.forEach(e => marcos.push({ valor: (c - 1) * plano.cicloMax + e.valor, rev: e.rev, ciclo: c }));
+                ciclo++;
+            }
+            return marcos;
+        }
+
+        function aoAlterarMedicao() {
+            marcoForcadoIdx = null;
+            calcularRevisaoAutomatica();
+        }
+
+        function calcularRevisaoAutomatica() {
+            const opKey = document.getElementById("tipoOperacao").value;
+            const plano = PLANOS_SCANIA[opKey];
+            if (!plano) return;
+
+            ajustarCamposPorUnidade(plano.unidade);
+
+            // Só reaplica o óleo do motor quando o plano muda (não sobrescreve edição do usuário)
+            if (ultimoOleoAplicado !== plano.oleo) {
+                document.getElementById("marcaMotor").value = `Scania Oil ${plano.oleo}`;
+                ultimoOleoAplicado = plano.oleo;
+            }
+            document.getElementById("tagOleoMotor").innerText = `Motor: Scania Oil ${plano.oleo}`;
+            document.getElementById("detalheCiclo").innerText = `Opção ${plano.codigo} • ${plano.nome} • Lubrificante Motor: Scania Oil ${plano.oleo}`;
+
+            const notaEl = document.getElementById("notaEspecialPlano");
+            if (plano.nota) {
+                notaEl.innerText = `⚠️ ${plano.nota}`;
+                notaEl.classList.remove("hidden");
+            } else {
+                notaEl.classList.add("hidden");
+            }
+
+            let valorMedido = NaN;
+            if (plano.unidade === "km") valorMedido = parseFloat(document.getElementById("hodometroAtual").value);
+            else if (plano.unidade === "h") valorMedido = parseFloat(document.getElementById("horimetro").value);
+            else if (plano.unidade === "m") valorMedido = parseFloat(document.getElementById("mesesOperacao").value);
+
+            const modoManual = document.getElementById("revisaoManual").value;
+
+            let marco = null;
+            let proximaInfo = null;
+
+            if (!isNaN(valorMedido) && valorMedido > 0) {
+                const marcos = gerarMarcos(plano, valorMedido);
+                let idx = -1;
+                const forcado = marcoForcadoIdx !== null ? marcos[marcoForcadoIdx] : null;
+                if (forcado && Math.abs(forcado.valor - valorMedido) < 1e-9) {
+                    idx = marcoForcadoIdx;
+                } else {
+                    // Marco mais próximo; em empate vence o primeiro da sequência (ex.: R antes de X)
+                    let menorDiff = Infinity;
+                    marcos.forEach((m, i) => {
+                        const diff = Math.abs(valorMedido - m.valor);
+                        if (diff < menorDiff) { menorDiff = diff; idx = i; }
+                    });
+                }
+                marco = marcos[idx];
+                proximaInfo = marcos[idx + 1] || null;
+            }
+
+            // Linha do tempo do ciclo
+            const timelineEl = document.getElementById("timelineCiclo");
+            const valorNoCiclo = marco ? marco.valor - (marco.ciclo - 1) * plano.cicloMax : null;
+            timelineEl.innerHTML = plano.etapas.map((e, i) => {
+                const ativo = marco && modoManual === "AUTO" && marco.rev === e.rev && Math.abs(valorNoCiclo - e.valor) < 1e-9;
+                const estilo = ESTILOS_REVISAO[e.rev];
+                return `
+                    <button type="button" onclick="simularMarco(${i})"
+                        class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition flex items-center gap-1
+                        ${ativo ? estilo.badge + ' ring-2 ring-offset-1 ring-offset-navy-900 ring-white scale-105 shadow-sm' : 'bg-white/10 border-white/15 text-slate-200 hover:border-blue-400 hover:bg-white/20'}">
+                        <span class="font-black">${e.rev}</span>
+                        <span class="${ativo ? 'opacity-90' : 'text-slate-300'}">(${formatarMarco(e.valor, plano.unidade)})</span>
+                    </button>`;
+            }).join("");
+
+            const revFinal = modoManual !== "AUTO" ? modoManual : (marco ? marco.rev : null);
+
+            if (!revFinal) {
+                revisaoEnquadrada = null;
+                document.getElementById("letraRevisao").innerText = "—";
+                document.getElementById("badgeRevisao").className = "w-16 h-16 rounded-2xl flex flex-col items-center justify-center border-2 bg-white/10 border-white/20 text-slate-300 shrink-0";
+                document.getElementById("tituloRevisaoIndicada").innerText =
+                    plano.unidade === "km" ? "Informe o Hodômetro (KM) para enquadrar a revisão" :
+                    plano.unidade === "h" ? "Informe o Horímetro (h) para enquadrar a revisão" :
+                    "Informe o Tempo de Uso (Meses) para enquadrar a revisão";
+                document.getElementById("tagCicloNumero").classList.add("hidden");
+                document.getElementById("boxProximaPrevisao").classList.add("hidden");
+                document.getElementById("cabecalhoBadgeRev").classList.add("hidden");
+                document.getElementById("secaoPecas").classList.add("hidden");
+                atualizarResumoCabecalho();
+                return;
+            }
+
+            const estilo = ESTILOS_REVISAO[revFinal];
+            revisaoEnquadrada = revFinal;
+
+            document.getElementById("letraRevisao").innerText = revFinal;
+            document.getElementById("badgeRevisao").className = `w-16 h-16 rounded-2xl flex flex-col items-center justify-center border-2 shrink-0 shadow-sm transition-all ${estilo.badge}`;
+
+            const cabBadge = document.getElementById("cabecalhoBadgeRev");
+            cabBadge.innerText = `Revisão ${revFinal}`;
+            cabBadge.className = `px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${estilo.badge}`;
+            cabBadge.classList.remove("hidden");
+
+            const auto = modoManual === "AUTO" && marco;
+            const marcoTexto = auto ? ` • Marco: ${formatarValorExtenso(marco.valor, plano.unidade)}` : " • Seleção Manual";
+            document.getElementById("tituloRevisaoIndicada").innerText = `${estilo.nome}${marcoTexto}`;
+
+            const tagCiclo = document.getElementById("tagCicloNumero");
+            if (auto) {
+                tagCiclo.innerText = `${marco.ciclo}º Ciclo`;
+                tagCiclo.classList.remove("hidden");
+            } else {
+                tagCiclo.classList.add("hidden");
+            }
+
+            if (proximaInfo && auto) {
+                const textoProx = `${formatarValorExtenso(proximaInfo.valor, plano.unidade)} (Rev. ${proximaInfo.rev})`;
+                document.getElementById("textoProximaRevisao").innerText = textoProx;
+                document.getElementById("boxProximaPrevisao").classList.remove("hidden");
+                if (ultimoTextoProx !== textoProx) {
+                    document.getElementById("proximaMotor").value = textoProx;
+                    ultimoTextoProx = textoProx;
+                }
+            } else {
+                document.getElementById("boxProximaPrevisao").classList.add("hidden");
+            }
+
+            atualizarResumoCabecalho();
+
+            // Recarrega a lista de peças somente se a revisão ou o óleo mudou
+            const chave = `${revFinal}|${plano.oleo}`;
+            if (chave !== chaveListaPecas) {
+                carregarListaPecasParaRevisao(revFinal, plano.oleo);
+                chaveListaPecas = chave;
+            } else {
+                document.getElementById("secaoPecas").classList.remove("hidden");
+                renderizarTabelaPecas();
+            }
+        }
+
+        function atualizarResumoCabecalho() {
+            const placa = (document.getElementById("placaCaminhao").value || "").trim().toUpperCase();
+            const box = document.getElementById("resumoCabecalho");
+            const tPlaca = document.getElementById("resumoPlaca");
+            const tTipo = document.getElementById("resumoTipo");
+            tPlaca.innerText = placa ? `PLACA ${placa}` : "";
+            tPlaca.classList.toggle("hidden", !placa);
+            const tipo = revisaoEnquadrada ? ESTILOS_REVISAO[revisaoEnquadrada].nome : "";
+            tTipo.innerText = tipo ? `VISTORIA: ${tipo}` : "";
+            tTipo.classList.toggle("hidden", !tipo);
+            box.classList.toggle("hidden", !placa && !tipo);
+        }
+
+        function simularMarco(i) {
+            const plano = PLANOS_SCANIA[document.getElementById("tipoOperacao").value];
+            const etapa = plano && plano.etapas[i];
+            if (!etapa) return;
+            document.getElementById("revisaoManual").value = "AUTO";
+            if (plano.unidade === "km") document.getElementById("hodometroAtual").value = etapa.valor;
+            else if (plano.unidade === "h") document.getElementById("horimetro").value = etapa.valor;
+            else if (plano.unidade === "m") document.getElementById("mesesOperacao").value = etapa.valor;
+            marcoForcadoIdx = i;
+            calcularRevisaoAutomatica();
+        }
+
+        /* =========================================================================
+           6. TABELA DINÂMICA DE PEÇAS E LUBRIFICANTES
+           ========================================================================= */
+        function carregarListaPecasParaRevisao(rev, oleoMotor) {
+            const listaBase = pecasAtivas[rev] || [];
+            estadoPecasUI = listaBase.map(item => ({
+                tipo: item.tipo,
+                codigo: item.codigo,
+                descricao: String(item.descricao).replace("(LDF-4 / LDF-5)", oleoMotor),
+                qtd: item.qtd,
+                conferido: true,
+                obs: ""
+            }));
+            document.getElementById("nomeAbaRevisao").innerText = rev === "R" ? "Revisão R (Entrega)" : `Manutenção ${rev}`;
+            renderizarTabelaPecas();
+            document.getElementById("secaoPecas").classList.remove("hidden");
+        }
+
+        function renderizarTabelaPecas() {
+            const tbody = document.getElementById("corpoTabelaPecas");
+            if (revisaoEnquadrada) {
+                document.getElementById("nomeAbaRevisao").innerText = revisaoEnquadrada === "R" ? "Revisão R (Entrega)" : `Manutenção ${revisaoEnquadrada}`;
+            }
+            if (estadoPecasUI.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500">Nenhum item cadastrado para esta revisão na planilha ativa.</td></tr>`;
+                atualizarContadorPecas();
+                return;
+            }
+
+            tbody.innerHTML = estadoPecasUI.map((item, idx) => {
+                const isLub = String(item.tipo).toUpperCase().includes("LUB");
+                const isInsp = String(item.tipo).toUpperCase().includes("INSP");
+                const badgeTipo = isLub
+                    ? "bg-amber-50 text-amber-800 border-amber-200"
+                    : isInsp ? "bg-slate-100 text-slate-700 border-slate-200" : "bg-blue-50 text-navy-900 border-blue-200";
+
+                return `
+                <tr class="hover:bg-slate-50/80 ${item.conferido ? '' : 'opacity-60'}">
+                    <td class="p-2">
+                        <span class="inline-block px-2 py-0.5 rounded border text-[10px] font-extrabold uppercase ${badgeTipo}">
+                            ${escapeHTML(item.tipo)}
+                        </span>
+                    </td>
+                    <td class="p-2 font-mono font-semibold text-slate-700">${escapeHTML(item.codigo)}</td>
+                    <td class="p-2 font-medium text-slate-900">${escapeHTML(item.descricao)}</td>
+                    <td class="p-2 text-center font-bold text-slate-800">${escapeHTML(item.qtd)}</td>
+                    <td class="p-2 text-center">
+                        <input type="checkbox" ${item.conferido ? "checked" : ""} onchange="togglePecaConferida(${idx}, this.checked)"
+                            class="w-4 h-4 accent-navy-900 rounded cursor-pointer">
+                    </td>
+                    <td class="p-2">
+                        <input type="text" value="${escapeHTML(item.obs)}" oninput="atualizarObsPeca(${idx}, this.value)"
+                            placeholder="Obs. opcional" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs focus:bg-white focus:outline-none focus:border-blue-600">
+                    </td>
+                    <td class="p-2 text-center no-print">
+                        <button type="button" onclick="removerItemPeca(${idx})" title="Remover item" class="text-slate-400 hover:text-rose-600 font-bold text-sm px-1.5 py-0.5 rounded transition">
+                            &times;
+                        </button>
+                    </td>
+                </tr>`;
+            }).join("");
+
+            atualizarContadorPecas();
+        }
+
+        function removerItemPeca(idx) {
+            estadoPecasUI.splice(idx, 1);
+            renderizarTabelaPecas();
+            mostrarToast("Item removido da lista de peças.", "info");
+        }
+
+        function togglePecaConferida(idx, checked) {
+            if (estadoPecasUI[idx]) {
+                estadoPecasUI[idx].conferido = checked;
+                renderizarTabelaPecas();
+            }
+        }
+
+        function atualizarObsPeca(idx, valor) {
+            if (estadoPecasUI[idx]) estadoPecasUI[idx].obs = valor;
+        }
+
+        function atualizarContadorPecas() {
+            const total = estadoPecasUI.length;
+            const ok = estadoPecasUI.filter(i => i.conferido).length;
+            document.getElementById("contadorConferidos").innerText = `${ok}/${total} conferidos`;
+        }
+
+        function adicionarItemAvulso() {
+            estadoPecasUI.push({
+                tipo: "PEÇAS",
+                codigo: "AVULSO",
+                descricao: "Item adicional identificado em campo",
+                qtd: 1,
+                conferido: true,
+                obs: ""
+            });
+            renderizarTabelaPecas();
+            mostrarToast("Item avulso adicionado ao final da lista.", "info");
+        }
+
+        /* =========================================================================
+           8. ABA 2: TABELA CONSULTÁVEL DO BOLETIM EURO VI
+           ========================================================================= */
+        function renderizarTabelaBoletim() {
+            const termo = document.getElementById("buscaBoletim").value.toLowerCase().trim();
+            const plat = document.getElementById("filtroPlataforma").value;
+            const tbody = document.getElementById("corpoTabelaBoletim");
+
+            const linhas = Object.entries(PLANOS_SCANIA).filter(([key, p]) => {
+                if (plat === "DL" && p.plataforma !== "DL") return false;
+                if (plat === "SUPER" && p.plataforma !== "SUPER") return false;
+                if (plat === "B100" && !p.nome.toUpperCase().includes("B100")) return false;
+                if (plat === "OFFROAD" && !p.nome.toUpperCase().includes("OFF-ROAD") && !p.nome.toUpperCase().includes("CONFINADA")) return false;
+                if (!termo) return true;
+                const texto = `${p.codigo} ${p.nome} ${p.nomePlataforma} ${p.oleo} ${p.intervalo} ${p.nota || ""}`.toLowerCase();
+                return texto.includes(termo);
+            });
+
+            if (linhas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500">Nenhum plano encontrado para o filtro informado.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = linhas.map(([key, p]) => {
+                const badgePlat = p.plataforma === "SUPER"
+                    ? "bg-indigo-50 text-indigo-800 border-indigo-200"
+                    : "bg-blue-50 text-navy-900 border-blue-200";
+
+                const seqHtml = p.etapas.map(e => {
+                    const st = ESTILOS_REVISAO[e.rev];
+                    return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${st.pill}">
+                        ${e.rev}<span class="font-normal opacity-75">(${formatarMarco(e.valor, p.unidade)})</span>
+                    </span>`;
+                }).join(" ");
+
+                return `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-extrabold text-rose-700 text-sm">${p.codigo}</td>
+                    <td class="p-3">
+                        <span class="inline-block px-2 py-0.5 rounded border text-[10px] font-bold ${badgePlat}">${p.nomePlataforma}</span>
+                        <div class="text-[10px] font-bold text-slate-500 mt-1">Óleo: ${p.oleo}</div>
+                    </td>
+                    <td class="p-3">
+                        <div class="font-bold text-slate-900">${p.nome}</div>
+                        ${p.nota ? `<div class="text-[10px] text-amber-700 font-medium mt-0.5">${p.nota}</div>` : ""}
+                    </td>
+                    <td class="p-3 font-bold text-navy-900">${p.intervalo}</td>
+                    <td class="p-3"><div class="flex flex-wrap gap-1">${seqHtml}</div></td>
+                    <td class="p-3 text-center">
+                        <button onclick="aplicarPlanoDaTabela('${key}')" class="px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-semibold transition whitespace-nowrap">
+                            Aplicar na Ficha
+                        </button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        function aplicarPlanoDaTabela(key) {
+            document.getElementById("tipoOperacao").value = key;
+            document.getElementById("revisaoManual").value = "AUTO";
+            trocarAba("ficha");
+            calcularRevisaoAutomatica();
+            mostrarToast(`Plano ${PLANOS_SCANIA[key].codigo} aplicado na ficha!`, "success");
+        }
+
+        /* =========================================================================
+           9. ABA 3: HISTÓRICO NO LOCALSTORAGE
+           ========================================================================= */
+        const COMPONENTES_OLEO = ["Motor", "Cambio", "Diferencial", "Filtros", "Secador"];
+        const CAMPOS_OLEO = ["marca", "ultima", "proxima", "status"];
+        const TOTAL_PONTOS_VERIFICACAO = 4;
+
+        function coletarDadosFormulario() {
+            const oleos = {};
+            COMPONENTES_OLEO.forEach(c => CAMPOS_OLEO.forEach(f => {
+                oleos[f + c] = document.getElementById(f + c).value;
+            }));
+            return {
+                id: Date.now().toString(),
+                salvoEm: new Date().toLocaleString("pt-BR"),
+                dataVistoria: document.getElementById("dataVistoria").value,
+                numOS: document.getElementById("numOS").value,
+                cliente: document.getElementById("cliente").value,
+                contato: document.getElementById("contato").value,
+                responsavel: document.getElementById("responsavel").value,
+                modeloVeiculo: document.getElementById("modeloVeiculo").value,
+                tipoOperacao: document.getElementById("tipoOperacao").value,
+                placaCaminhao: document.getElementById("placaCaminhao").value,
+                frota: document.getElementById("frota").value,
+                placaImplemento: document.getElementById("placaImplemento").value,
+                hodometroAtual: document.getElementById("hodometroAtual").value,
+                horimetro: document.getElementById("horimetro").value,
+                mesesOperacao: document.getElementById("mesesOperacao").value,
+                revisaoManual: document.getElementById("revisaoManual").value,
+                revisaoEnquadrada: revisaoEnquadrada,
+                estadoPecasUI: JSON.parse(JSON.stringify(estadoPecasUI)),
+                oleos: oleos,
+                verificacaoVersao: 2,
+                verificacao: Array.from({ length: TOTAL_PONTOS_VERIFICACAO }, (_, i) => ({
+                    chk: document.getElementById(`chk${i + 1}`).value,
+                    obs: document.getElementById(`obs${i + 1}`).value
+                })),
+                observacoesGerais: document.getElementById("observacoesGerais").value,
+                fotos: JSON.parse(JSON.stringify(fotos))
+            };
+        }
+
+        function obterHistorico() {
+            try {
+                const lista = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+                return Array.isArray(lista) ? lista : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function salvarNoHistorico() {
+            if (!validarFotosObrigatorias()) return;
+            const registro = coletarDadosFormulario();
+            const lista = obterHistorico();
+            lista.unshift(registro);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+            } catch (err) {
+                mostrarToast("Armazenamento do navegador cheio. Exclua vistorias antigas do histórico (ou gere o PDF) e tente novamente.", "error");
+                return;
+            }
+            atualizarContadorHistorico();
+            mostrarToast("Vistoria salva no histórico com sucesso!", "success");
+        }
+
+        function atualizarContadorHistorico() {
+            document.getElementById("badgeHistoricoCount").innerText = obterHistorico().length;
+        }
+
+        function renderizarHistorico() {
+            const termo = document.getElementById("buscaHistorico").value.toLowerCase().trim();
+            const lista = obterHistorico().filter(r => {
+                if (!termo) return true;
+                const txt = `${r.cliente} ${r.placaCaminhao} ${r.numOS} ${r.modeloVeiculo} ${r.revisaoEnquadrada || ""}`.toLowerCase();
+                return txt.includes(termo);
+            });
+
+            const container = document.getElementById("listaHistorico");
+            if (lista.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                        <p class="text-sm font-semibold text-slate-600">Nenhuma vistoria salva encontrada.</p>
+                        <p class="text-xs text-slate-400 mt-1">Preencha uma ficha e clique em "Salvar no Histórico" para registrar.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = lista.map(r => {
+                const plano = PLANOS_SCANIA[r.tipoOperacao];
+                const rev = r.revisaoEnquadrada;
+                const badgeRev = rev && ESTILOS_REVISAO[rev]
+                    ? `<span class="px-2.5 py-1 rounded-lg text-xs font-black ${ESTILOS_REVISAO[rev].badge}">Rev. ${escapeHTML(rev)}</span>`
+                    : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-600">S/ Rev.</span>`;
+
+                const medicao = plano?.unidade === "h" ? `${escapeHTML(r.horimetro || 0)} h`
+                    : plano?.unidade === "m" ? `${escapeHTML(r.mesesOperacao || 0)} meses`
+                    : `${Number(r.hodometroAtual || 0).toLocaleString("pt-BR")} km`;
+
+                const f = r.fotos;
+                const fotosOk = f && f.motorDireito && f.motorEsquerdo && f.frentePlaca && Array.isArray(f.pecasTrocadas) && f.pecasTrocadas.length > 0;
+                const tagFotos = fotosOk
+                    ? `<span class="text-emerald-700 font-semibold">Fotos completas</span>`
+                    : `<span class="text-amber-700 font-semibold">Sem fotos completas</span>`;
+
+                return `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-300 bg-white transition">
+                    <div class="flex items-start sm:items-center gap-3">
+                        ${badgeRev}
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-extrabold text-sm text-navy-900">${escapeHTML(r.cliente || "Cliente não informado")}</span>
+                                <span class="font-mono text-xs font-bold bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">${escapeHTML(r.placaCaminhao || "SEM PLACA")}</span>
+                                ${r.numOS ? `<span class="text-[11px] text-slate-500 font-semibold">${escapeHTML(r.numOS)}</span>` : ""}
+                            </div>
+                            <div class="text-xs text-slate-600 mt-0.5">
+                                ${escapeHTML(r.modeloVeiculo || "Modelo não informado")} • Opção ${plano ? plano.codigo : ""} • <strong>${medicao}</strong>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Vistoria: ${escapeHTML(r.dataVistoria || "—")} • Salvo em: ${escapeHTML(r.salvoEm)} • ${tagFotos}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="carregarDoHistorico('${escapeHTML(r.id)}', false)" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-semibold transition">
+                            Reabrir
+                        </button>
+                        <button onclick="carregarDoHistorico('${escapeHTML(r.id)}', true)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                            Duplicar
+                        </button>
+                        <button onclick="abrirModalConfirmacao('Excluir Relatório', 'Deseja remover permanentemente esta vistoria do histórico?', () => excluirDoHistorico('${escapeHTML(r.id)}'))" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                            Excluir
+                        </button>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        function sanearFotos(f) {
+            const v = fotosVazias();
+            if (!f) return v;
+            const ok = x => typeof x === "string" && x.startsWith("data:image/");
+            ["motorDireito", "motorEsquerdo", "frentePlaca"].forEach(k => { v[k] = ok(f[k]) ? f[k] : null; });
+            v.pecasTrocadas = Array.isArray(f.pecasTrocadas) ? f.pecasTrocadas.filter(ok).slice(0, MAX_FOTOS_PECAS) : [];
+            return v;
+        }
+
+        function carregarDoHistorico(id, duplicar) {
+            const registro = obterHistorico().find(r => r.id === id);
+            if (!registro) return;
+
+            document.getElementById("dataVistoria").value = duplicar ? hojeLocalISO() : (registro.dataVistoria || "");
+            document.getElementById("numOS").value = duplicar ? "" : (registro.numOS || "");
+            document.getElementById("cliente").value = registro.cliente || "";
+            document.getElementById("contato").value = registro.contato || "";
+            document.getElementById("responsavel").value = registro.responsavel || "Vistoriador Técnico";
+            document.getElementById("modeloVeiculo").value = registro.modeloVeiculo || "";
+            document.getElementById("tipoOperacao").value = PLANOS_SCANIA[registro.tipoOperacao] ? registro.tipoOperacao : "DL_68";
+            document.getElementById("placaCaminhao").value = registro.placaCaminhao || "";
+            document.getElementById("frota").value = registro.frota || "";
+            document.getElementById("placaImplemento").value = registro.placaImplemento || "";
+            document.getElementById("hodometroAtual").value = registro.hodometroAtual || "";
+            document.getElementById("horimetro").value = registro.horimetro || "";
+            document.getElementById("mesesOperacao").value = registro.mesesOperacao || "";
+            document.getElementById("revisaoManual").value = registro.revisaoManual || "AUTO";
+            document.getElementById("observacoesGerais").value = registro.observacoesGerais || "";
+
+            // Fotos: ao duplicar, novas fotos são exigidas para a nova vistoria
+            fotos = duplicar ? fotosVazias() : sanearFotos(registro.fotos);
+            destacarFotos = false;
+            renderizarFotos();
+
+            // Lista de peças salva (preserva checks e observações)
+            const plano = PLANOS_SCANIA[document.getElementById("tipoOperacao").value];
+            if (Array.isArray(registro.estadoPecasUI) && registro.revisaoEnquadrada) {
+                estadoPecasUI = JSON.parse(JSON.stringify(registro.estadoPecasUI));
+                chaveListaPecas = `${registro.revisaoEnquadrada}|${plano.oleo}`;
+            } else {
+                chaveListaPecas = null;
+            }
+            ultimoOleoAplicado = null;
+            ultimoTextoProx = null;
+            marcoForcadoIdx = null;
+            calcularRevisaoAutomatica();
+
+            // Reaplica campos manuais depois do cálculo automático
+            if (registro.oleos) {
+                Object.entries(registro.oleos).forEach(([k, v]) => {
+                    const el = document.getElementById(k);
+                    if (el) {
+                        el.value = v;
+                        if (el.tagName === "SELECT") colorirSelectStatus(el);
+                    }
+                });
+            }
+
+            // Registros antigos tinham 6 pontos (incluindo Fluidos e Engraxamento/Suspensão, já removidos)
+            let verif = registro.verificacao;
+            if (Array.isArray(verif) && verif.length === 6) verif = [verif[1], verif[2], verif[4], verif[5]];
+            if (Array.isArray(verif)) {
+                verif.slice(0, TOTAL_PONTOS_VERIFICACAO).forEach((v, i) => {
+                    const sel = document.getElementById(`chk${i + 1}`);
+                    const obs = document.getElementById(`obs${i + 1}`);
+                    if (sel) { sel.value = v.chk; colorirSelectStatus(sel); }
+                    if (obs) obs.value = v.obs || "";
+                });
+            }
+
+            trocarAba("ficha");
+            mostrarToast(duplicar ? "Vistoria duplicada para nova edição (anexe as novas fotos)!" : "Vistoria reaberta com sucesso!", "success");
+        }
+
+        function excluirDoHistorico(id) {
+            const novaLista = obterHistorico().filter(r => r.id !== id);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(novaLista)); } catch (e) { /* ignorado */ }
+            atualizarContadorHistorico();
+            renderizarHistorico();
+            mostrarToast("Relatório excluído do histórico.", "info");
+        }
+
+        /* =========================================================================
+           10. EXPORTAÇÃO PDF E UTILITÁRIOS
+           ========================================================================= */
+        function gerarPDF() {
+            if (!validarFotosObrigatorias()) return;
+            if (typeof html2pdf === "undefined") {
+                mostrarToast("Biblioteca de PDF não carregada. Verifique a conexão com a internet.", "error");
+                return;
+            }
+            const element = document.getElementById("ficha-container");
+            const placa = (document.getElementById("placaCaminhao").value || "SEM-PLACA").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+            const rev = revisaoEnquadrada ? `_Revisao_${revisaoEnquadrada}` : "";
+            atualizarResumoCabecalho();
+            const opt = {
+                margin: [8, 8, 8, 8],
+                filename: `Vistoria_${placa}${rev}.pdf`,
+                image: { type: "jpeg", quality: 0.98 },
+                html2canvas: {
+                    scale: 2, useCORS: true, logging: false,
+                    // html2pdf ignora @media print: esconde manualmente botões e controles de edição
+                    onclone: (doc) => doc.querySelectorAll(".no-print").forEach(el => { el.style.display = "none"; })
+                },
+                jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+                pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+            };
+            mostrarToast("Gerando relatório PDF A4...", "info");
+            html2pdf().from(element).set(opt).save().catch(() => mostrarToast("Falha ao gerar o PDF.", "error"));
+        }
+
+        function executarLimpezaFicha() {
+            const idsPreservar = ["marcaMotor", "marcaCambio", "marcaDiferencial"];
+            document.querySelectorAll("#ficha-container input, #ficha-container textarea").forEach(el => {
+                if (el.type === "checkbox" || el.type === "file") return;
+                if (!idsPreservar.includes(el.id)) el.value = "";
+            });
+            document.querySelectorAll("#ficha-container select").forEach(sel => {
+                if (sel.id === "tipoOperacao") {
+                    sel.value = "DL_68";
+                } else {
+                    sel.selectedIndex = 0;
+                    if (sel.id.startsWith("status") || sel.id.startsWith("chk")) colorirSelectStatus(sel);
+                }
+            });
+            document.getElementById("dataVistoria").value = hojeLocalISO();
+            fotos = fotosVazias();
+            destacarFotos = false;
+            renderizarFotos();
+            revisaoEnquadrada = null;
+            estadoPecasUI = [];
+            chaveListaPecas = null;
+            marcoForcadoIdx = null;
+            ultimoTextoProx = null;
+            ultimoOleoAplicado = null;
+            calcularRevisaoAutomatica();
+            atualizarResumoCabecalho();
+            mostrarToast("Ficha limpa e pronta para nova vistoria.", "info");
+        }
+
+        /* =========================================================================
+           11. REGISTRO FOTOGRÁFICO OBRIGATÓRIO
+           ========================================================================= */
+        function comprimirImagem(file, maxDim = 1024, qualidade = 0.7) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    const escala = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    const w = Math.max(1, Math.round(img.width * escala));
+                    const h = Math.max(1, Math.round(img.height * escala));
+                    const canvas = document.createElement("canvas");
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext("2d");
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    URL.revokeObjectURL(url);
+                    resolve(canvas.toDataURL("image/jpeg", qualidade));
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Imagem inválida")); };
+                img.src = url;
+            });
+        }
+
+        async function adicionarFoto(chave, input) {
+            const arquivos = Array.from(input.files || []);
+            input.value = "";
+            const cfg = FOTOS_CONFIG.find(c => c.key === chave);
+            if (!cfg || arquivos.length === 0) return;
+
+            for (const arquivo of arquivos) {
+                if (!arquivo.type.startsWith("image/")) {
+                    mostrarToast("Selecione apenas arquivos de imagem.", "error");
+                    continue;
+                }
+                if (cfg.multiplo && fotos[chave].length >= MAX_FOTOS_PECAS) {
+                    mostrarToast(`Máximo de ${MAX_FOTOS_PECAS} fotos de peças trocadas.`, "error");
+                    break;
+                }
+                try {
+                    const dataUrl = await comprimirImagem(arquivo);
+                    if (cfg.multiplo) fotos[chave].push(dataUrl);
+                    else fotos[chave] = dataUrl;
+                } catch (e) {
+                    mostrarToast("Não foi possível ler a imagem selecionada.", "error");
+                }
+                if (!cfg.multiplo) break;
+            }
+            renderizarFotos();
+        }
+
+        function removerFoto(chave, idx) {
+            const cfg = FOTOS_CONFIG.find(c => c.key === chave);
+            if (!cfg) return;
+            if (cfg.multiplo) fotos[chave].splice(idx, 1);
+            else fotos[chave] = null;
+            renderizarFotos();
+        }
+
+        function fotosFaltantes() {
+            return FOTOS_CONFIG.filter(c => c.multiplo ? fotos[c.key].length === 0 : !fotos[c.key]);
+        }
+
+        function validarFotosObrigatorias() {
+            const faltantes = fotosFaltantes();
+            destacarFotos = faltantes.length > 0;
+            renderizarFotos();
+            if (faltantes.length === 0) return true;
+            const secao = document.getElementById("secaoFotos");
+            if (secao && secao.scrollIntoView) secao.scrollIntoView({ behavior: "smooth", block: "center" });
+            mostrarToast(`Fotos obrigatórias pendentes: ${faltantes.map(f => f.titulo).join("; ")}.`, "error");
+            return false;
+        }
+
+        /* Ilustrações de referência (modelos de enquadramento) exibidas nos campos de foto vazios */
+        function svgMotor(lado) {
+            const corpo = `
+                <rect x="10" y="150" width="300" height="14" fill="#94a3b8"/>
+                <rect x="18" y="70" width="14" height="72" rx="3" fill="#94a3b8"/>
+                <circle cx="55" cy="118" r="20" fill="#475569"/><circle cx="55" cy="118" r="8" fill="#cbd5e1"/>
+                <rect x="70" y="85" width="190" height="62" rx="6" fill="#64748b"/>
+                <rect x="75" y="60" width="180" height="28" rx="4" fill="#475569"/>
+                <rect x="85" y="48" width="160" height="14" rx="3" fill="#334155"/>
+                <rect x="90" y="34" width="140" height="11" rx="4" fill="#94a3b8"/>
+                <rect x="260" y="95" width="42" height="55" rx="5" fill="#475569"/>
+                ${lado === "D" ? `
+                <circle cx="272" cy="82" r="22" fill="#475569"/><circle cx="272" cy="82" r="10" fill="#cbd5e1"/>
+                <rect x="128" y="108" width="22" height="38" rx="4" fill="#2563eb"/>
+                <rect x="156" y="108" width="22" height="38" rx="4" fill="#2563eb"/>
+                <rect x="184" y="112" width="30" height="30" rx="4" fill="#94a3b8"/>` : `
+                <rect x="85" y="64" width="160" height="10" rx="3" fill="#b45309"/>
+                <circle cx="110" cy="118" r="17" fill="#334155"/><circle cx="110" cy="118" r="7" fill="#cbd5e1"/>
+                <rect x="268" y="108" width="34" height="22" rx="6" fill="#334155"/>
+                <rect x="150" y="104" width="60" height="38" rx="4" fill="#94a3b8"/>
+                <rect x="222" y="108" width="20" height="34" rx="4" fill="#2563eb"/>`}`;
+            const espelhado = lado === "E" ? `<g transform="translate(320,0) scale(-1,1)">${corpo}</g>` : corpo;
+            return `<svg viewBox="0 0 320 192" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" class="absolute inset-0 w-full h-full">
+                <rect width="320" height="192" fill="#f1f5f9"/>${espelhado}
+                <text x="160" y="184" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="800" fill="#0f172a">MOTOR — LADO ${lado === "D" ? "DIREITO" : "ESQUERDO"}</text></svg>`;
+        }
+
+        const MODELOS_FOTO = {
+            motorDireito: svgMotor("D"),
+            motorEsquerdo: svgMotor("E"),
+            frentePlaca: `<svg viewBox="0 0 320 192" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" class="absolute inset-0 w-full h-full">
+                <rect width="320" height="192" fill="#f1f5f9"/>
+                <rect x="0" y="168" width="320" height="24" fill="#cbd5e1"/>
+                <rect x="40" y="132" width="44" height="40" rx="7" fill="#1e293b"/><rect x="236" y="132" width="44" height="40" rx="7" fill="#1e293b"/>
+                <rect x="46" y="38" width="12" height="44" rx="3" fill="#334155"/><rect x="262" y="38" width="12" height="44" rx="3" fill="#334155"/>
+                <rect x="68" y="14" width="184" height="124" rx="16" fill="#1d4ed8"/>
+                <rect x="78" y="14" width="164" height="9" rx="3" fill="#1e3a8a"/>
+                <rect x="84" y="28" width="152" height="54" rx="7" fill="#bae6fd"/>
+                <line x1="160" y1="28" x2="160" y2="82" stroke="#7dd3fc" stroke-width="2"/>
+                <rect x="104" y="92" width="112" height="30" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+                <g stroke="#94a3b8" stroke-width="2"><line x1="108" y1="100" x2="212" y2="100"/><line x1="108" y1="107" x2="212" y2="107"/><line x1="108" y1="114" x2="212" y2="114"/></g>
+                <rect x="76" y="94" width="24" height="22" rx="5" fill="#fef9c3" stroke="#facc15"/><rect x="220" y="94" width="24" height="22" rx="5" fill="#fef9c3" stroke="#facc15"/>
+                <rect x="62" y="126" width="196" height="22" rx="7" fill="#334155"/>
+                <rect x="122" y="129" width="76" height="16" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+                <text x="160" y="141" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#0f172a">ABC-1D23</text>
+                <text x="160" y="188" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="800" fill="#0f172a">FRENTE COM PLACA LEGÍVEL</text></svg>`,
+            pecasTrocadas: `<svg viewBox="0 0 320 192" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" class="absolute inset-0 w-full h-full">
+                <rect width="320" height="192" fill="#f1f5f9"/>
+                <rect x="20" y="30" width="280" height="130" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                <rect x="45" y="60" width="44" height="70" rx="6" fill="#2563eb"/><rect x="45" y="52" width="44" height="12" rx="4" fill="#1e3a8a"/>
+                <rect x="105" y="70" width="60" height="60" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+                <g stroke="#b45309" stroke-width="2"><line x1="115" y1="74" x2="115" y2="126"/><line x1="125" y1="74" x2="125" y2="126"/><line x1="135" y1="74" x2="135" y2="126"/><line x1="145" y1="74" x2="145" y2="126"/><line x1="155" y1="74" x2="155" y2="126"/></g>
+                <g fill="none" stroke="#0f172a" stroke-width="5"><circle cx="205" cy="85" r="14"/><circle cx="240" cy="85" r="10"/><circle cx="270" cy="85" r="7"/></g>
+                <rect x="195" y="108" width="50" height="34" rx="5" fill="#475569"/><rect x="207" y="100" width="26" height="10" rx="3" fill="#94a3b8"/>
+                <text x="160" y="182" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#0f172a">PEÇAS TROCADAS (ANTIGAS / SUBSTITUÍDAS)</text></svg>`
+        };
+
+        const ICONE_CAMERA = `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`;
+
+        function renderizarFotos() {
+            const faltantes = fotosFaltantes().map(c => c.key);
+
+            FOTOS_CONFIG.forEach(cfg => {
+                const el = document.getElementById(`slot-${cfg.key}`);
+                if (!el) return;
+                const lista = cfg.multiplo ? fotos[cfg.key] : (fotos[cfg.key] ? [fotos[cfg.key]] : []);
+                const ok = lista.length > 0;
+                const erro = destacarFotos && faltantes.includes(cfg.key);
+                const bordaCard = erro ? "border-rose-400 bg-rose-50/40" : ok ? "border-emerald-300 bg-white" : "border-slate-200 bg-white";
+                const chip = ok
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : erro ? "bg-rose-100 text-rose-800 border-rose-300" : "bg-amber-50 text-amber-800 border-amber-200";
+                const chipTexto = ok ? (cfg.multiplo ? `${lista.length} foto(s)` : "Anexada") : "Pendente";
+
+                const inputFile = `<input type="file" accept="image/*" ${cfg.multiplo ? "multiple" : ""} class="hidden" onchange="adicionarFoto('${cfg.key}', this)">`;
+                const tileVazio = (altura) => `
+                    <label class="no-print overflow-hidden flex flex-col ${altura} rounded-lg border-2 border-dashed ${erro ? "border-rose-400" : "border-slate-300"} hover:border-blue-500 cursor-pointer transition text-center">
+                        ${cfg.multiplo && ok ? `
+                        <span class="flex-1 flex flex-col items-center justify-center text-slate-600">
+                            ${ICONE_CAMERA}<span class="text-xs font-bold mt-1">Adicionar</span>
+                        </span>` : `
+                        <span class="relative flex-1 min-h-0 bg-slate-100">
+                            ${MODELOS_FOTO[cfg.key]}
+                            <span class="absolute top-1 left-1 text-[9px] font-bold uppercase tracking-wide bg-white/90 text-slate-600 border border-slate-200 rounded px-1.5 py-0.5">Modelo de referência</span>
+                        </span>
+                        <span class="flex flex-col items-center justify-center py-1.5 ${erro ? "bg-rose-100 text-rose-800" : "bg-blue-50 text-blue-800"}">
+                            <span class="flex items-center gap-1.5 text-xs font-bold">${ICONE_CAMERA.replace("w-7 h-7", "w-4 h-4")} Anexar ou tirar foto</span>
+                            <span class="text-[10px] opacity-80">${escapeHTML(cfg.dica)}</span>
+                        </span>`}
+                        ${inputFile}
+                    </label>`;
+
+                let corpo;
+                if (!cfg.multiplo) {
+                    corpo = ok ? `
+                        <div class="h-48 rounded-lg border border-slate-200 bg-slate-100 bg-contain bg-center bg-no-repeat" style="background-image:url('${lista[0]}')"></div>
+                        <div class="no-print flex gap-2 mt-2">
+                            <label class="cursor-pointer px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-semibold transition">
+                                Trocar foto${inputFile}
+                            </label>
+                            <button type="button" onclick="removerFoto('${cfg.key}', 0)" class="px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold transition">Remover</button>
+                        </div>` : tileVazio("h-48");
+                } else {
+                    corpo = ok ? `
+                        <div class="grid grid-cols-3 gap-2">
+                            ${lista.map((f, i) => `
+                                <div class="relative h-24 rounded-lg border border-slate-200 bg-slate-100 bg-contain bg-center bg-no-repeat" style="background-image:url('${f}')">
+                                    <button type="button" onclick="removerFoto('${cfg.key}', ${i})" title="Remover foto" class="no-print absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold leading-none">&times;</button>
+                                </div>`).join("")}
+                            ${lista.length < MAX_FOTOS_PECAS ? tileVazio("h-24") : ""}
+                        </div>` : tileVazio("h-48");
+                }
+
+                el.innerHTML = `
+                    <div class="rounded-xl border ${bordaCard} p-3 page-break-avoid">
+                        <div class="flex items-center justify-between mb-2 gap-2">
+                            <span class="text-[11px] font-bold text-navy-900">${escapeHTML(cfg.titulo)} <span class="text-rose-600">*</span></span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${chip}">${chipTexto}</span>
+                        </div>
+                        ${corpo}
+                    </div>`;
+            });
+
+            const contador = document.getElementById("contadorFotos");
+            if (contador) {
+                const n = FOTOS_CONFIG.length - faltantes.length;
+                contador.innerText = `${n}/${FOTOS_CONFIG.length} obrigatórias`;
+                contador.className = "text-[10px] font-bold px-2 py-0.5 rounded-full border " +
+                    (n === FOTOS_CONFIG.length ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-amber-50 text-amber-800 border-amber-200");
+            }
+        }
+
+        function colorirSelectStatus(selectEl) {
+            if (selectEl.value === "Atenção") {
+                selectEl.className = "w-full bg-amber-50 border border-amber-400 text-amber-900 rounded-md px-1.5 py-1.5 text-xs font-bold focus:outline-none";
+            } else {
+                selectEl.className = "w-full bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md px-1.5 py-1.5 text-xs font-bold focus:outline-none";
+            }
+        }
+
+        function mostrarToast(mensagem, tipo = "info") {
+            const container = document.getElementById("toastContainer");
+            const cores = {
+                success: "bg-emerald-700 text-white",
+                error: "bg-rose-700 text-white",
+                info: "bg-navy-900 text-white"
+            };
+            const toast = document.createElement("div");
+            toast.className = `pointer-events-auto max-w-sm px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${cores[tipo] || cores.info}`;
+            toast.innerText = mensagem;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(8px)";
+                setTimeout(() => toast.remove(), 300);
+            }, tipo === "error" ? 5500 : 3200);
+        }
+
+        function abrirModalConfirmacao(titulo, mensagem, onConfirm) {
+            document.getElementById("modalTitulo").innerText = titulo;
+            document.getElementById("modalMensagem").innerText = mensagem;
+            callbackModalConfirmacao = onConfirm;
+            const modal = document.getElementById("modalConfirmacao");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function fecharModalConfirmacao() {
+            const modal = document.getElementById("modalConfirmacao");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            callbackModalConfirmacao = null;
+        }
+
+        document.getElementById("btnConfirmarModal").addEventListener("click", () => {
+            if (typeof callbackModalConfirmacao === "function") callbackModalConfirmacao();
+            fecharModalConfirmacao();
+        });
+
+        function escapeHTML(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
