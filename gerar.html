@@ -34,42 +34,20 @@
 <body>
 <main>
   <h1>EkoCheck · Link de vistoria</h1>
-  <p class="sub">Gere um link com a placa e envie para quem vai fazer a vistoria. Ao abrir, o EkoCheck já começa a vistoria com a placa preenchida.</p>
+  <p class="sub">Digite a placa e gere o link da vistoria.</p>
 
   <div class="card">
     <label for="placa">Placa do veículo *</label>
     <input id="placa" maxlength="8" placeholder="ABC1D23" autocomplete="off">
     <div class="hint" id="placaHint">Formato: ABC1234 ou ABC1D23</div>
 
-    <label for="tipo">Tipo de vistoria</label>
-    <select id="tipo">
-      <option value="caminhao">Caminhão (cavalo)</option>
-      <option value="implemento">Implemento</option>
-      <option value="">Deixar a pessoa escolher</option>
-    </select>
-
-    <label for="cliente">Cliente (opcional)</label>
-    <input id="cliente" placeholder="Nome do cliente">
-
-    <label for="email">E-mail para receber o laudo (opcional)</label>
-    <input id="email" type="email" placeholder="voce@empresa.com.br">
-
     <button class="primary" id="gerar">Gerar link</button>
 
     <div id="saida">
       <div id="link"></div>
-      <div class="row">
-        <button class="ghost" id="copiar">Copiar link</button>
-        <a class="btn ghost" id="abrir" target="_blank" rel="noopener">Abrir</a>
-      </div>
-      <a class="btn wa" id="whats" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-      <a class="btn ghost" id="mail">Enviar por e-mail</a>
+      <button class="ghost" id="copiar">Copiar link</button>
     </div>
   </div>
-
-  <footer>
-    A vistoria fica salva no celular de quem a realiza. Ao terminar, a pessoa gera o laudo em PDF no próprio app e envia para você (e-mail ou compartilhar).
-  </footer>
 </main>
 <script>
 (function(){
@@ -84,20 +62,15 @@
     $("placaHint").textContent=ok?"Formato: ABC1234 ou ABC1D23":"Placa em formato inválido";
     $("placaHint").classList.toggle("err",!ok);
   });
-  $("gerar").addEventListener("click",function(){
+  function gerar(){
     var p=limpa($("placa").value);
     if(!valida(p)){$("placa").classList.add("bad");$("placaHint").textContent="Informe uma placa válida";$("placaHint").classList.add("err");$("placa").focus();return}
-    var q=new URLSearchParams();q.set("placa",p);
-    if($("tipo").value)q.set("tipo",$("tipo").value);
-    if($("cliente").value.trim())q.set("cliente",$("cliente").value.trim());
-    if($("email").value.trim())q.set("email",$("email").value.trim());
-    url=base+"?"+q.toString();
-    $("link").textContent=url;$("abrir").href=url;
-    var msg="Olá! Segue o link para fazer a vistoria online do veículo placa "+p+" no EkoCheck:\n"+url+"\n\nAo finalizar, gere o laudo em PDF e me envie.";
-    $("whats").href="https://wa.me/?text="+encodeURIComponent(msg);
-    $("mail").href="mailto:?subject="+encodeURIComponent("Vistoria online - placa "+p)+"&body="+encodeURIComponent(msg);
+    url=base+"?placa="+p;
+    $("link").textContent=url;
     $("saida").style.display="block";
-  });
+  }
+  $("gerar").addEventListener("click",gerar);
+  $("placa").addEventListener("keydown",function(e){if(e.key==="Enter")gerar()});
   $("copiar").addEventListener("click",function(){
     var b=this;function ok(){b.textContent="Copiado!";setTimeout(function(){b.textContent="Copiar link"},1800)}
     if(navigator.clipboard)navigator.clipboard.writeText(url).then(ok,function(){prompt("Copie o link:",url)});else prompt("Copie o link:",url);
