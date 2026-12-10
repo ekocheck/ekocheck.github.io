@@ -178,6 +178,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
       <p id="c-exists" class="small" style="margin:-6px 0 0;color:var(--in);font-weight:600"></p>
       <div class="f2"><div><label for="c-pn">Part number (PN) *</label><input id="c-pn" required placeholder="Ex.: W 950/26"></div>
         <div><label for="c-tipo">Tipo da peça *</label><input id="c-tipo" list="dl-tipo" required placeholder="Ex.: Filtro"></div></div>
+      <div><label for="c-marca">Marca</label><input id="c-marca" list="dl-marca" placeholder="Ex.: Mann-Filter"></div>
       <div><label for="c-name">Descrição (opcional)</label><input id="c-name" placeholder="Ex.: Filtro de óleo do motor — se vazio, usa tipo + PN"></div>
       <div class="f2"><div><label for="c-sh">Prateleira *</label><input id="c-sh" list="dl-shelf" required style="text-transform:uppercase"></div>
         <div><label for="c-lv">Linha / nível</label><input id="c-lv" list="dl-lvl" style="text-transform:uppercase"></div>
@@ -196,9 +197,9 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 <section id="v-pecas" class="band" hidden><div class="wrap grid">
   <div class="row" style="justify-content:space-between"><h2>Peças e estoque</h2>
     <div class="row"><button class="btn" id="exp-stock">Exportar CSV</button><button class="btn pri" id="new-part">+ Nova peça</button></div></div>
-  <div class="row"><div style="flex:1 1 260px"><label for="ps">Buscar</label><input id="ps" placeholder="Descrição, tipo, código, part number ou prateleira"></div>
+  <div class="row"><div style="flex:1 1 260px"><label for="ps">Buscar</label><input id="ps" placeholder="Descrição, tipo, marca, código, PN ou prateleira"></div>
     <div style="flex:0 1 200px"><label for="pf">Mostrar</label><select id="pf"><option value="">Todas</option><option value="low">Abaixo do mínimo</option><option value="zero">Sem estoque</option><option value="neg">Estoque negativo</option><option value="inactive">Desativadas</option></select></div>
-    <div style="flex:0 1 200px"><label for="pshelf">Prateleira</label><select id="pshelf"></select></div><div style="flex:0 1 200px"><label for="ptipo">Tipo</label><select id="ptipo"></select></div></div>
+    <div style="flex:0 1 200px"><label for="pshelf">Prateleira</label><select id="pshelf"></select></div><div style="flex:0 1 200px"><label for="ptipo">Tipo</label><select id="ptipo"></select></div><div style="flex:0 1 200px"><label for="pmarca">Marca</label><select id="pmarca"></select></div></div>
   <div id="ptable"></div>
 </div></section>
 
@@ -285,6 +286,15 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
     <p id="c-prev" class="small muted" style="margin:0"></p>
     <div><button class="btn pri">Salvar configurações</button></div>
   </form>
+  <style>.lst{display:flex;flex-wrap:wrap;gap:8px}.lst span{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border:1.5px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px;font-size:15px}.lst button{border:0;background:none;width:30px;height:30px;border-radius:50%;cursor:pointer;color:var(--mut);font-size:18px;line-height:1}.lst button:hover{background:color-mix(in srgb,var(--out) 15%,transparent);color:var(--out)}</style>
+  <div class="grid" id="lists-cfg">
+    <div class="grid" style="gap:10px"><h3>Tipos de peça</h3><p class="small muted" style="margin:0">Aparecem como sugestão no cadastro. Tipos já usados em peças continuam valendo mesmo se removidos daqui.</p>
+      <div id="l-tipos" class="lst"></div>
+      <form class="row" data-l="tipos" autocomplete="off"><div style="flex:1 1 240px"><label for="n-tipos">Novo tipo</label><input id="n-tipos" placeholder="Ex.: Ar-condicionado"></div><button class="btn">Adicionar</button></form></div>
+    <div class="grid" style="gap:10px"><h3>Marcas</h3><p class="small muted" style="margin:0">Marcas sugeridas no cadastro de peças.</p>
+      <div id="l-marcas" class="lst"></div>
+      <form class="row" data-l="marcas" autocomplete="off"><div style="flex:1 1 240px"><label for="n-marcas">Nova marca</label><input id="n-marcas" placeholder="Ex.: Knorr-Bremse"></div><button class="btn">Adicionar</button></form></div>
+  </div>
   <div class="grid"><h3>Banco de dados</h3><p id="c-db" class="muted" style="margin:0"></p>
     <div class="row"><button class="btn" id="bk-exp">Baixar backup (JSON)</button><label class="btn" id="bk-imp-l" style="margin:0;color:inherit;font-size:16px;display:inline-flex;align-items:center">Restaurar backup<input type="file" id="bk-imp" accept=".json,application/json" hidden></label></div></div>
   <div class="grid"><h3>Dados de exemplo</h3><p class="small muted" style="margin:0">Para testar os relatórios antes de usar de verdade. Os itens de exemplo ficam marcados e podem ser apagados depois.</p>
@@ -292,13 +302,13 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 </div></section>
 </main>
 
-<datalist id="dl-people"></datalist><datalist id="dl-tipo"><option value="Filtro"><option value="Freio"><option value="Elétrica"><option value="Iluminação"><option value="Motor"><option value="Arrefecimento"><option value="Suspensão"><option value="Direção"><option value="Transmissão"><option value="Embreagem"><option value="Pneu e roda"><option value="Lubrificante"><option value="Carroceria"><option value="Fixação (parafusos, porcas)"><option value="Acessório"><option value="Outros"></datalist><datalist id="dl-plates"></datalist><datalist id="dl-shelf"></datalist><datalist id="dl-lvl"></datalist>
+<datalist id="dl-people"></datalist><datalist id="dl-tipo"></datalist><datalist id="dl-marca"></datalist><datalist id="dl-plates"></datalist><datalist id="dl-shelf"></datalist><datalist id="dl-lvl"></datalist>
 
 <dialog id="dpart"><form class="dlg grid" id="pform" method="dialog">
   <h2 id="ptitle" style="font-size:26px">Nova peça</h2>
   <div class="row"><div style="flex:1"><label for="p-code">Código de barras *</label><input id="p-code" required></div><button type="button" class="btn sm" id="p-gen" style="margin-bottom:4px">Gerar código</button></div>
   <div class="f2"><div><label for="p-tipo">Tipo da peça *</label><input id="p-tipo" list="dl-tipo" required placeholder="Ex.: Filtro"></div><div><label for="p-pn2">Part number (PN) *</label><input id="p-pn2" required></div></div>
-  <div><label for="p-name">Descrição (opcional)</label><input id="p-name" placeholder="Se vazio, usa tipo + PN"></div>
+  <div class="f2"><div><label for="p-marca">Marca</label><input id="p-marca" list="dl-marca"></div><div><label for="p-name">Descrição (opcional)</label><input id="p-name" placeholder="Se vazio, usa tipo + PN"></div></div>
   <div><label for="p-un">Unidade</label><select id="p-un"><option>un</option><option>pç</option><option>jogo</option><option>kit</option><option>par</option><option>L</option><option>m</option><option>kg</option></select></div>
   <div class="f2"><div><label for="p-sh">Prateleira *</label><input id="p-sh" list="dl-shelf" required style="text-transform:uppercase"></div><div id="p-lvw"><label for="p-lv">Linha / nível</label><input id="p-lv" list="dl-lvl" style="text-transform:uppercase"></div></div>
   <div><label for="p-pb">Quantidade por bip</label><input id="p-pb" type="number" min="1" max="10000" value="1" inputmode="numeric"><p id="p-pbh" class="small muted" style="margin:4px 0 0">Quantas unidades cada bip lança, por exemplo 10 para uma caixa com 10.</p></div>
@@ -340,7 +350,7 @@ const pdate=(s,end)=>{const [y,m,d]=s.split('-').map(Number);return end?new Date
 const fdt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
 const normPlate=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const showPlate=p=>/^[A-Z]{3}\d{4}$/.test(p)?p.slice(0,3)+'-'+p.slice(3):p;
-const DEF={empresa:'Almoxarifado',shelfFmt:'letra',shelfN:6,lvlFmt:'numero',lvlN:5};
+const DEF={empresa:'Almoxarifado',shelfFmt:'letra',shelfN:6,lvlFmt:'numero',lvlN:5,tipos:['Filtro', 'Freio', 'Elétrica', 'Iluminação', 'Motor', 'Arrefecimento', 'Suspensão', 'Direção', 'Transmissão', 'Embreagem', 'Pneu e roda', 'Lubrificante', 'Carroceria', 'Fixação (parafusos, porcas)', 'Acessório', 'Outros'],marcas:['Bosch', 'Mann-Filter', 'Mahle', 'Fras-le', 'Sabó', 'ZF', 'Wabco', 'Volvo', 'Scania', 'Mercedes-Benz', 'Original (montadora)', 'Outra']};
 const S={parts:{},moves:{},acts:{},cfg:{...DEF}};const ACTS={};
 let USER=null,ME='',CANW=true,ADMIN=false,RLOADED=false,ROLES={},REQS={},MYREQ=null;const NAMES={},ASKED=new Set();
 let OWNER=false,CANEDIT=false,OFFLINE=false,RESTORING=false,AUTH_OK=false;const MVS={},SUBS={};
@@ -373,7 +383,7 @@ async function logAct(action,p,detail){
   if(!DB||!ME)return;
   (ACTS[ME]=ACTS[ME]||{})[ev.id]={...ev,by:ME};mergeActs();
   try{if(!AUTH_OK){await DB.doc('authors/'+ME).set({id:ME});AUTH_OK=true}await DB.collection(actPath(ME)).doc(ev.id).set(FB?{...ev,st:firebase.firestore.FieldValue.serverTimestamp()}:ev)}catch(e){toastErr(e)}}
-function partDiff(a,b){const f=[['name','Descrição'],['tipo','Tipo'],['code','Código'],['pn','Part number'],['unit','Unidade'],['min','Mínimo'],['perBip','Qtd. por bip'],['obs','Observação']],out=[];
+function partDiff(a,b){const f=[['name','Descrição'],['tipo','Tipo'],['marca','Marca'],['code','Código'],['pn','Part number'],['unit','Unidade'],['min','Mínimo'],['perBip','Qtd. por bip'],['obs','Observação']],out=[];
   for(const [k,l] of f)if(String(a[k]??'')!==String(b[k]??''))out.push(`${l}: ${a[k]??''} → ${b[k]??''}`);
   if(locOf(a)!==locOf(b))out.push(`Local: ${locOf(a)} → ${locOf(b)}`);return out.join('; ')}
 async function delMove(m){
@@ -530,6 +540,7 @@ async function resolveNames(){if(!USER)return;const ids=[...new Set(Object.value
 const revSet=()=>{const s=new Set();for(const m of Object.values(S.moves))if(m.ref)s.add(m.ref);return s};
 const tagOf=(m,rv)=>m.ref?'<span class="tag t-adj">Estorno</span>':`<span class="tag t-${m.type}">${m.type==='in'?'Entrada':m.type==='out'?'Saída':'Ajuste'}</span>`+(rv&&rv.has(m.id)?' <span class="small muted">estornada</span>':'');
 async function estornar(m,motivo){if(m.ref||revSet().has(m.id))return false;return addMove(S.parts[m.part]||{id:m.part},m.type,-m.qty,'',m.plate,'Estorno: '+motivo,{ref:m.id})}
+const listOf=(k,f)=>{const a=Array.isArray(S.cfg[k])?S.cfg[k]:DEF[k];return [...new Set([...a,...Object.values(S.parts).map(p=>p[f]).filter(Boolean)])].sort((x,y)=>x.localeCompare(y,'pt'))};
 const autoName=p=>[p.tipo,p.pn].filter(Boolean).join(' ')||'Peça';
 const locOf=p=>p?(p.shelf||'')+(p.lvl?'-'+p.lvl:''):'';
 const partByCode=c=>Object.values(S.parts).find(p=>p.code===c);
@@ -560,6 +571,8 @@ function render(){
   const used=new Set(Object.values(S.parts).map(p=>p.shelf).filter(Boolean));
   $('#dl-shelf').innerHTML=[...new Set([...shelfOpts(),...used])].map(x=>`<option value="${esc(x)}">`).join('');
   $('#dl-lvl').innerHTML=lvlOpts().map(x=>`<option value="${esc(x)}">`).join('');
+  $('#dl-tipo').innerHTML=listOf('tipos','tipo').map(x=>`<option value="${esc(x)}">`).join('');
+  $('#dl-marca').innerHTML=listOf('marcas','marca').map(x=>`<option value="${esc(x)}">`).join('');
   if(tab==='bipar')rFeed();if(tab==='pecas')rParts();if(tab==='cadastro')rCad();if(tab==='movimentacoes')rMoves();if(tab==='relatorios')rRep();if(tab==='config')rCfg();if(tab==='usuarios')rUsers();if(tab==='gate')rGate();
 }
 
@@ -620,7 +633,7 @@ $('#feed').addEventListener('click',async e=>{const id=e.target.dataset.undo;if(
 let partCb=null,editId=null;
 function openPart(p,code,cb){
   editId=p?p.id:null;partCb=cb||null;$('#ptitle').textContent=p?'Editar peça':'Nova peça';$('#p-msg').textContent='';
-  $('#p-code').value=p?p.code:(code||'');$('#p-name').value=p&&p.name!==autoName(p)?p.name:'';$('#p-pn2').value=p?.pn||'';$('#p-tipo').value=p?.tipo||'';$('#p-un').value=p?.unit||'un';
+  $('#p-code').value=p?p.code:(code||'');$('#p-name').value=p&&p.name!==autoName(p)?p.name:'';$('#p-pn2').value=p?.pn||'';$('#p-tipo').value=p?.tipo||'';$('#p-marca').value=p?.marca||'';$('#p-un').value=p?.unit||'un';
   $('#p-sh').value=p?.shelf||'';$('#p-lv').value=p?.lvl||'';$('#p-min').value=p?.min||0;$('#p-pb').value=qtyOf(p);$('#p-pb').disabled=!canPB();$('#p-pbh').textContent=canPB()?'Quantas unidades cada bip lança, por exemplo 10 para uma caixa com 10.':'Só o Admin pode alterar a quantidade por bip.';$('#p-obs').value=p?.obs||'';$('#p-adj').value='';
   $('#p-lvw').hidden=!lvlOpts().length&&!p?.lvl;$('#p-adjw').hidden=!p;$('#p-del').hidden=!p||!P('del');$('#p-del').textContent=p&&p.inactive?'Reativar peça':'Desativar peça';
   $('#dpart').showModal();(code?$('#p-tipo'):$('#p-code')).focus();
@@ -632,7 +645,7 @@ $('#pform').addEventListener('submit',async e=>{
   if(dup&&dup.id!==editId){$('#p-msg').textContent='Esse código já pertence a: '+dup.name;return}
   const old=editId?S.parts[editId]:null;
   const tipo=$('#p-tipo').value.trim(),pn=$('#p-pn2').value.trim();
-  const p={...(old||{}),id:editId||uid(),code,tipo,pn,name:$('#p-name').value.trim()||autoName({tipo,pn}),unit:$('#p-un').value,
+  const p={...(old||{}),id:editId||uid(),code,tipo,pn,marca:$('#p-marca').value.trim(),name:$('#p-name').value.trim()||autoName({tipo,pn}),unit:$('#p-un').value,
     shelf:$('#p-sh').value.trim().toUpperCase(),lvl:$('#p-lv').value.trim().toUpperCase(),min:Math.max(0,+$('#p-min').value||0),perBip:canPB()?Math.min(10000,Math.max(1,Math.floor(+$('#p-pb').value||1))):qtyOf(old),obs:$('#p-obs').value.trim(),created:old?.created||Date.now()};
   if(!p.tipo||!p.pn||!p.shelf){$('#p-msg').textContent='Preencha tipo, part number e prateleira.';return}
   if(!await put('parts',p))return;
@@ -648,10 +661,10 @@ $('#p-del').onclick=async()=>{const p=S.parts[editId];if(!p)return;
 $('#new-part').onclick=()=>{location.hash='#cadastro'};
 /* ---------- cadastro rápido ---------- */
 let CEDIT=null;
-function cadReset(keep){CEDIT=null;$('#c-code').value='';$('#c-pn').value='';$('#c-name').value='';$('#c-exists').textContent='';$('#c-new').hidden=true;$('#c-save').textContent='Cadastrar peça';
+function cadReset(keep){CEDIT=null;$('#c-code').value='';$('#c-pn').value='';$('#c-marca').value='';$('#c-name').value='';$('#c-exists').textContent='';$('#c-new').hidden=true;$('#c-save').textContent='Cadastrar peça';
   if(!keep){$('#c-tipo').value='';$('#c-sh').value='';$('#c-lv').value='';$('#c-un').value='un'}$('#c-min').value=0;$('#c-pb').value=1;cadPB();$('#c-code').focus()}
 function cadPB(){$('#c-pb').disabled=!canPB();$('#c-pbh').textContent=canPB()?'Quantas unidades cada bip lança (ex.: 10 para uma caixa com 10).':'Só o Admin pode alterar a quantidade por bip.'}
-function cadLoad(p){CEDIT=p.id;$('#c-pn').value=p.pn||'';$('#c-tipo').value=p.tipo||'';$('#c-name').value=p.name!==autoName(p)?p.name:'';$('#c-sh').value=p.shelf||'';$('#c-lv').value=p.lvl||'';$('#c-un').value=p.unit||'un';$('#c-min').value=p.min||0;$('#c-pb').value=qtyOf(p);cadPB();
+function cadLoad(p){CEDIT=p.id;$('#c-pn').value=p.pn||'';$('#c-tipo').value=p.tipo||'';$('#c-marca').value=p.marca||'';$('#c-name').value=p.name!==autoName(p)?p.name:'';$('#c-sh').value=p.shelf||'';$('#c-lv').value=p.lvl||'';$('#c-un').value=p.unit||'un';$('#c-min').value=p.min||0;$('#c-pb').value=qtyOf(p);cadPB();
   $('#c-exists').textContent='Esse código já está cadastrado: '+p.name+(p.inactive?' (desativada)':'')+'. Altere os dados abaixo e salve, ou clique em Novo cadastro.';$('#c-save').textContent='Salvar alterações';$('#c-new').hidden=false}
 $('#c-code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const c=$('#c-code').value.trim();if(!c)return;const p=partByCode(c);if(p)cadLoad(p);else if(CEDIT){CEDIT=null;$('#c-exists').textContent='';$('#c-save').textContent='Cadastrar peça';$('#c-new').hidden=true}$('#c-pn').focus()}});
 $('#c-code').addEventListener('change',()=>{const p=partByCode($('#c-code').value.trim());if(p&&CEDIT!==p.id)cadLoad(p)});
@@ -659,19 +672,19 @@ $('#c-gen').onclick=()=>{let n=Object.keys(S.parts).length+1,c;do{c='PC'+String(
 $('#c-new').onclick=()=>cadReset(true);
 $('#cadf').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#c-msg');msg.style.color='var(--out)';
   if(!P('parts')){msg.textContent='Seu usuário não pode cadastrar peças.';return}
-  const code=$('#c-code').value.trim(),pn=$('#c-pn').value.trim(),tipo=$('#c-tipo').value.trim(),shelf=$('#c-sh').value.trim().toUpperCase();
+  const code=$('#c-code').value.trim(),pn=$('#c-pn').value.trim(),tipo=$('#c-tipo').value.trim(),marca=$('#c-marca').value.trim(),shelf=$('#c-sh').value.trim().toUpperCase();
   if(!code||!pn||!tipo||!shelf){msg.textContent='Preencha código de barras, part number, tipo e prateleira.';return}
   const dup=partByCode(code);if(dup&&dup.id!==CEDIT){cadLoad(dup);msg.textContent='Esse código já existia — carreguei a peça para edição.';return}
   const old=CEDIT?S.parts[CEDIT]:null;
-  const p={...(old||{}),id:CEDIT||uid(),code,pn,tipo,name:$('#c-name').value.trim()||autoName({tipo,pn}),unit:$('#c-un').value,shelf,lvl:$('#c-lv').value.trim().toUpperCase(),
+  const p={...(old||{}),id:CEDIT||uid(),code,pn,tipo,marca,name:$('#c-name').value.trim()||autoName({tipo,pn}),unit:$('#c-un').value,shelf,lvl:$('#c-lv').value.trim().toUpperCase(),
     min:Math.max(0,Math.floor(+$('#c-min').value||0)),perBip:canPB()?Math.min(10000,Math.max(1,Math.floor(+$('#c-pb').value||1))):qtyOf(old),obs:old?.obs||'',created:old?.created||Date.now(),createdBy:old?.createdBy||ME||''};
   if(!await put('parts',p))return;
-  if(!old)logAct('part_create',p,'Tipo '+tipo+' · PN '+pn+' · Local '+locOf(p));else{const df=partDiff(old,p);if(df)logAct('part_edit',p,df)}
+  if(!old)logAct('part_create',p,'Tipo '+tipo+(marca?' · Marca '+marca:'')+' · PN '+pn+' · Local '+locOf(p));else{const df=partDiff(old,p);if(df)logAct('part_edit',p,df)}
   msg.style.color='var(--in)';msg.textContent=(old?'Alterações salvas: ':'Cadastrada: ')+p.name+' · '+locOf(p)+'. Pode bipar a próxima.';
   cadReset(true)});
 function rCad(){cadPB();
   const rec=Object.values(S.parts).sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,10);
-  $('#c-rec').innerHTML=rec.length?rec.map(p=>`<li><span class="loc">${esc(locOf(p))}</span><span><b>${esc(p.name)}</b><br><span class="small muted">${esc(p.code)}${p.tipo?' · '+esc(p.tipo):''}${p.pn?' · PN '+esc(p.pn):''}</span></span><button class="btn sm" data-cad="${esc(p.id)}">Editar</button></li>`).join('')
+  $('#c-rec').innerHTML=rec.length?rec.map(p=>`<li><span class="loc">${esc(locOf(p))}</span><span><b>${esc(p.name)}</b><br><span class="small muted">${esc(p.code)}${p.tipo?' · '+esc(p.tipo):''}${p.marca?' · '+esc(p.marca):''}${p.pn?' · PN '+esc(p.pn):''}</span></span><button class="btn sm" data-cad="${esc(p.id)}">Editar</button></li>`).join('')
     :'<li class="muted" style="display:block">Nenhuma peça cadastrada ainda.</li>'}
 $('#c-rec').addEventListener('click',e=>{const id=e.target.dataset.cad;if(id&&S.parts[id]){const p=S.parts[id];$('#c-code').value=p.code;cadLoad(p);$('#c-pn').focus()}});
 
@@ -681,19 +694,20 @@ function ask(msg,txt){return new Promise(res=>{const d=$('#dask'),inp=$('#ask-in
   $('#ask-yes').onclick=()=>{if(txt){const v=inp.value.trim();if(!v){inp.focus();return}done(v)}else done(true)};$('#ask-no').onclick=()=>done(false);d.oncancel=()=>done(false)})}
 
 /* ---------- peças ---------- */
-['#ps','#pf','#pshelf','#ptipo'].forEach(s=>$(s).addEventListener('input',rParts));
+['#ps','#pf','#pshelf','#ptipo','#pmarca'].forEach(s=>$(s).addEventListener('input',rParts));
 function rParts(){
   const st=stockMap(),q=$('#ps').value.trim().toLowerCase(),f=$('#pf').value,sh=$('#pshelf').value;
-  const shelves=[...new Set(Object.values(S.parts).map(p=>p.shelf))].sort(),tp=$('#ptipo').value,tipos=[...new Set(Object.values(S.parts).map(p=>p.tipo).filter(Boolean))].sort();
+  const shelves=[...new Set(Object.values(S.parts).map(p=>p.shelf))].sort(),tp=$('#ptipo').value,pm=$('#pmarca').value,marcas=[...new Set(Object.values(S.parts).map(p=>p.marca).filter(Boolean))].sort(),tipos=[...new Set(Object.values(S.parts).map(p=>p.tipo).filter(Boolean))].sort();
+  $('#pmarca').innerHTML='<option value="">Todas</option>'+marcas.map(s=>`<option ${s===pm?'selected':''}>${esc(s)}</option>`).join('');
   $('#ptipo').innerHTML='<option value="">Todos</option>'+tipos.map(s=>`<option ${s===tp?'selected':''}>${esc(s)}</option>`).join('');
   $('#pshelf').innerHTML='<option value="">Todas</option>'+shelves.map(s=>`<option ${s===sh?'selected':''}>${esc(s)}</option>`).join('');
-  let ps=Object.values(S.parts).filter(p=>(f==='inactive'?p.inactive:!p.inactive)&&(!tp||p.tipo===tp)&&(!q||[p.name,p.code,p.pn,p.tipo,locOf(p)].join(' ').toLowerCase().includes(q))&&(!sh||p.shelf===sh)
+  let ps=Object.values(S.parts).filter(p=>(f==='inactive'?p.inactive:!p.inactive)&&(!tp||p.tipo===tp)&&(!pm||p.marca===pm)&&(!q||[p.name,p.code,p.pn,p.tipo,p.marca,locOf(p)].join(' ').toLowerCase().includes(q))&&(!sh||p.shelf===sh)
     &&(f!=='low'||(p.min&&st[p.id]<=p.min))&&(f!=='zero'||st[p.id]<=0)&&(f!=='neg'||st[p.id]<0));
   ps.sort((a,b)=>locOf(a).localeCompare(locOf(b),'pt',{numeric:true})||a.name.localeCompare(b.name));
   if(!Object.keys(S.parts).length){$('#ptable').innerHTML='<div class="empty">Nenhuma peça cadastrada. Use a aba <b>Cadastrar peças</b> ou bipe uma peça nova na aba <b>Bipar</b>, em modo Entrada.</div>';return}
   const tot=ps.reduce((s,p)=>s+Math.max(0,st[p.id]),0);
-  $('#ptable').innerHTML=`<p class="small muted" style="margin:0 0 6px">${nf(ps.length)} peças · ${nf(tot)} itens em estoque</p><table class="stack"><thead><tr><th>Local</th><th>Peça</th><th>Tipo</th><th>Código</th><th>Part number</th><th class="r">Estoque</th><th class="r">Mínimo</th><th></th></tr></thead><tbody>`+
-  ps.map(p=>{const s=st[p.id],low=p.min&&s<=p.min;return `<tr><td><span class="loc">${esc(locOf(p))}</span></td><td><b>${esc(p.name)}</b>${qtyOf(p)>1?` <span class="tag t-adj">${nf(qtyOf(p))} por bip</span>`:''}${p.obs?`<br><span class="small muted">${esc(p.obs)}</span>`:''}</td><td>${esc(p.tipo||'')}</td><td>${esc(p.code)}</td><td>${esc(p.pn)}</td>
+  $('#ptable').innerHTML=`<p class="small muted" style="margin:0 0 6px">${nf(ps.length)} peças · ${nf(tot)} itens em estoque</p><table class="stack"><thead><tr><th>Local</th><th>Peça</th><th>Tipo</th><th>Marca</th><th>Código</th><th>Part number</th><th class="r">Estoque</th><th class="r">Mínimo</th><th></th></tr></thead><tbody>`+
+  ps.map(p=>{const s=st[p.id],low=p.min&&s<=p.min;return `<tr><td><span class="loc">${esc(locOf(p))}</span></td><td><b>${esc(p.name)}</b>${qtyOf(p)>1?` <span class="tag t-adj">${nf(qtyOf(p))} por bip</span>`:''}${p.obs?`<br><span class="small muted">${esc(p.obs)}</span>`:''}</td><td>${esc(p.tipo||'')}</td><td>${esc(p.marca||'')}</td><td>${esc(p.code)}</td><td>${esc(p.pn)}</td>
   <td class="r" style="${low||s<0?'color:var(--out);font-weight:700':''}">${nf(s)} ${esc(p.unit)}${s<0?' · negativo':low?' ▼':''}</td><td class="r">${nf(p.min)}</td><td>${P('parts')?`<button class="btn sm" data-edit="${esc(p.id)}">Editar</button>`:''}</td></tr>`}).join('')+'</tbody></table>';
 }
 $('#ptable').addEventListener('click',e=>{const id=e.target.dataset.edit;if(id)openPart(S.parts[id])});
@@ -802,14 +816,15 @@ async function save(name,data,btn){if(!(window.claude&&window.claude.use)){try{c
   catch(e){if(e&&e.code==='declined')return;try{await navigator.clipboard.writeText(typeof data==='string'?data:'');btn.textContent='Copiado (cole no Excel)';setTimeout(()=>btn.textContent=btn.dataset.t,2500)}catch(x){banner('Não foi possível baixar nem copiar o arquivo nesta visualização.')}}}
 $('#exp-act').onclick=e=>save('atividades-'+dstr(new Date())+'.csv',csv([['Data','Usuário','Ação','Código','Peça','Qtd','Placa','Detalhe'],...RA.map(r=>[fdt(r.ts),r.un,ACT[r.act]||r.act,r.code,r.part,r.qty,showPlate(r.plate),r.detail])]),e.target);
 $$('#exp-stock,#exp-moves,#exp-rep,#bk-exp,#exp-act').forEach(b=>b.dataset.t=b.textContent);
-$('#exp-stock').onclick=e=>{const st=stockMap();save('estoque-'+dstr(new Date())+'.csv',csv([['Código','Peça','Tipo','Part number','Prateleira','Linha','Unidade','Qtd. por bip','Estoque','Mínimo','Observação'],...Object.values(S.parts).map(p=>[p.code,p.name,p.tipo||'',p.pn,p.shelf,p.lvl,p.unit,qtyOf(p),st[p.id],p.min,p.obs])]),e.target)};
+$('#exp-stock').onclick=e=>{const st=stockMap();save('estoque-'+dstr(new Date())+'.csv',csv([['Código','Peça','Tipo','Marca','Part number','Prateleira','Linha','Unidade','Qtd. por bip','Estoque','Mínimo','Observação'],...Object.values(S.parts).map(p=>[p.code,p.name,p.tipo||'',p.marca||'',p.pn,p.shelf,p.lvl,p.unit,qtyOf(p),st[p.id],p.min,p.obs])]),e.target)};
 $('#exp-moves').onclick=e=>save('movimentacoes-'+dstr(new Date())+'.csv',csv([['Data','Tipo','Código','Peça','Part number','Qtd','Local','Placa','Responsável','Obs.'],...filtMoves().map(m=>{const p=S.parts[m.part]||{};return [fdt(m.ts),m.type==='in'?'Entrada':m.type==='out'?'Saída':'Ajuste',p.code,p.name,p.pn,m.qty,locOf(p),showPlate(m.plate),nameOf(m),m.note]})]),e.target);
 $('#exp-rep').onclick=e=>{const d=repData();save('relatorio-'+dstr(d.a)+'_'+dstr(d.b)+'.csv',csv([['Período',d.lab],[],['Código','Peça','Part number','Local','Entradas','Saídas','Estoque atual','Giro'],...d.rows.sort((x,y)=>y.out-x.out).map(r=>[r.p.code,r.p.name,r.p.pn,locOf(r.p),r.in,r.out,r.st,CL[r.c]])]),e.target)};
 $('#bk-exp').onclick=e=>save('backup-almoxarifado-'+dstr(new Date())+'.json',JSON.stringify({v:2,acts:Object.fromEntries(Object.values(S.acts||{}).map(a=>[a.id,{...a,byName:a.by?dispName(a.by):(a.person||'')}])),parts:S.parts,moves:Object.fromEntries(Object.values(S.moves).map(m=>[m.id,{...stripMv(m),by:m.by||'',byName:nameOf(m)}])),cfg:S.cfg}),e.target);
+const cleanList=(a,d)=>Array.isArray(a)?[...new Set(a.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,60)))].slice(0,300):d;
 const okId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(s);
 const str=(v,n)=>typeof v==='string'?v.slice(0,n||200):'';
 function cleanPart(p){if(!p||!okId(p.id)||!str(p.code)||!str(p.name))return null;
-  return {id:p.id,code:str(p.code,80),name:str(p.name),tipo:str(p.tipo,60),pn:str(p.pn,80),unit:str(p.unit,10)||'un',shelf:str(p.shelf,20).toUpperCase(),lvl:str(p.lvl,20).toUpperCase(),min:Math.max(0,Math.min(1e6,+p.min||0)),perBip:Math.max(1,Math.min(10000,Math.floor(+p.perBip||1))),obs:str(p.obs),created:Number.isFinite(p.created)?p.created:Date.now(),inactive:!!p.inactive}}
+  return {id:p.id,code:str(p.code,80),name:str(p.name),tipo:str(p.tipo,60),marca:str(p.marca,60),pn:str(p.pn,80),unit:str(p.unit,10)||'un',shelf:str(p.shelf,20).toUpperCase(),lvl:str(p.lvl,20).toUpperCase(),min:Math.max(0,Math.min(1e6,+p.min||0)),perBip:Math.max(1,Math.min(10000,Math.floor(+p.perBip||1))),obs:str(p.obs),created:Number.isFinite(p.created)?p.created:Date.now(),inactive:!!p.inactive}}
 function cleanMove(m){if(!m||!okId(m.id)||!okId(m.part)||!['in','out','adj'].includes(m.type)||!Number.isFinite(m.qty)||Math.abs(m.qty)>1e6||!Number.isFinite(m.ts))return null;
   const o={id:m.id,part:m.part,type:m.type,qty:m.qty,plate:normPlate(str(m.plate,12)),note:str(m.note),ts:m.ts,person:str(m.byName||m.person,80),restored:true,origBy:okId(m.by)?m.by:''};if(okId(m.ref))o.ref=m.ref;return o}
 $('#bk-imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -824,18 +839,26 @@ $('#bk-imp').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   RESTORING=true;banner('Restaurando… não feche a página.');
   try{const all=[...okP.map(p=>()=>put('parts',p)),...okM.map(m=>()=>putMove(m))];
     for(let i=0;i<all.length;i+=25){await Promise.all(all.slice(i,i+25).map(fn=>fn()));banner(`Restaurando… ${Math.min(i+25,all.length)} de ${all.length}`)}
-    if(o.cfg&&typeof o.cfg==='object')await putCfg({...DEF,empresa:str(o.cfg.empresa,80)||DEF.empresa,shelfFmt:['letra','numero','letranum'].includes(o.cfg.shelfFmt)?o.cfg.shelfFmt:DEF.shelfFmt,shelfN:Math.min(26,Math.max(1,+o.cfg.shelfN||6)),lvlFmt:['letra','numero','none'].includes(o.cfg.lvlFmt)?o.cfg.lvlFmt:DEF.lvlFmt,lvlN:Math.min(26,Math.max(1,+o.cfg.lvlN||5))});
+    if(o.cfg&&typeof o.cfg==='object')await putCfg({...DEF,empresa:str(o.cfg.empresa,80)||DEF.empresa,shelfFmt:['letra','numero','letranum'].includes(o.cfg.shelfFmt)?o.cfg.shelfFmt:DEF.shelfFmt,shelfN:Math.min(26,Math.max(1,+o.cfg.shelfN||6)),lvlFmt:['letra','numero','none'].includes(o.cfg.lvlFmt)?o.cfg.lvlFmt:DEF.lvlFmt,lvlN:Math.min(26,Math.max(1,+o.cfg.lvlN||5)),tipos:cleanList(o.cfg.tipos,DEF.tipos),marcas:cleanList(o.cfg.marcas,DEF.marcas)});
   }finally{RESTORING=false;mergeMoves()}
   banner('Backup restaurado.');setTimeout(()=>banner(''),4000)});
 
 /* ---------- configurações ---------- */
-function rCfg(){const c=S.cfg;if(document.activeElement?.closest('#cfgf'))return;$('#c-emp').value=c.empresa;$('#c-sf').value=c.shelfFmt;$('#c-sn').value=c.shelfN;$('#c-lf').value=c.lvlFmt;$('#c-ln').value=c.lvlN;prevCfg();
+function rLists(){for(const k of ['tipos','marcas']){const a=Array.isArray(S.cfg[k])?S.cfg[k]:DEF[k];
+  $('#l-'+k).innerHTML=a.length?a.map(x=>`<span>${esc(x)}<button type="button" data-rm-l="${k}" data-v="${esc(x)}" aria-label="Remover ${esc(x)}">×</button></span>`).join(''):'<span class="muted small" style="border:0;background:none">Nenhum item.</span>'}}
+async function setList(k,a){await putCfg({...S.cfg,[k]:a})}
+$('#lists-cfg').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.l,inp=$('#n-'+k),v=inp.value.trim().slice(0,60);if(!v)return;
+  const a=Array.isArray(S.cfg[k])?[...S.cfg[k]]:[...DEF[k]];if(a.some(x=>x.toLowerCase()===v.toLowerCase())){inp.value='';return}a.push(v);a.sort((x,y)=>x.localeCompare(y,'pt'));inp.value='';await setList(k,a);inp.focus()});
+$('#lists-cfg').addEventListener('click',async e=>{const b=e.target.closest('[data-rm-l]');if(!b)return;const k=b.dataset.rmL,v=b.dataset.v;
+  if(!await ask(`Remover “${v}” da lista de ${k==='tipos'?'tipos de peça':'marcas'}? As peças já cadastradas com esse ${k==='tipos'?'tipo':'nome de marca'} não mudam.`))return;
+  await setList(k,(Array.isArray(S.cfg[k])?S.cfg[k]:DEF[k]).filter(x=>x!==v))});
+function rCfg(){rLists();const c=S.cfg;if(document.activeElement?.closest('#cfgf'))return;$('#c-emp').value=c.empresa;$('#c-sf').value=c.shelfFmt;$('#c-sn').value=c.shelfN;$('#c-lf').value=c.lvlFmt;$('#c-ln').value=c.lvlN;prevCfg();
   $('#c-db').textContent=MODE==='db'?`Conectado ao banco de dados do artefato: ${nf(Object.keys(S.parts).length)} peças e ${nf(Object.keys(S.moves).length)} movimentações, compartilhadas com quem tiver acesso a esta página.`
     :MODE==='local'?'Sem banco nesta visualização — os dados ficam apenas neste navegador. Baixe o backup com frequência.':'Conectando…'}
 function prevCfg(){const t={...S.cfg,shelfFmt:$('#c-sf').value,shelfN:+$('#c-sn').value,lvlFmt:$('#c-lf').value,lvlN:+$('#c-ln').value},s=(t.shelfFmt==='letranum'?(()=>{const a=[];for(const l of seq('letra',t.shelfN))for(const n of seq('numero',t.lvlN))a.push(l+n);return a})():seq(t.shelfFmt,t.shelfN)),l=t.shelfFmt==='letranum'||t.lvlFmt==='none'?[]:seq(t.lvlFmt,t.lvlN);
   $('#c-lf').disabled=t.shelfFmt==='letranum';$('#c-prev').textContent='Exemplos de local: '+s.slice(0,4).map(x=>l.length?x+'-'+l[0]:x).join(', ')+(s.length>4?'…':'')+' · Você sempre pode digitar um local diferente no cadastro.'}
 ['#c-sf','#c-sn','#c-lf','#c-ln'].forEach(s=>$(s).addEventListener('input',prevCfg));
-$('#cfgf').addEventListener('submit',e=>{e.preventDefault();putCfg({empresa:$('#c-emp').value.trim()||'Almoxarifado',shelfFmt:$('#c-sf').value,shelfN:Math.min(26,Math.max(1,+$('#c-sn').value||1)),lvlFmt:$('#c-lf').value,lvlN:Math.min(26,Math.max(1,+$('#c-ln').value||1))});document.activeElement.blur()});
+$('#cfgf').addEventListener('submit',e=>{e.preventDefault();putCfg({...S.cfg,empresa:$('#c-emp').value.trim()||'Almoxarifado',shelfFmt:$('#c-sf').value,shelfN:Math.min(26,Math.max(1,+$('#c-sn').value||1)),lvlFmt:$('#c-lf').value,lvlN:Math.min(26,Math.max(1,+$('#c-ln').value||1))});document.activeElement.blur()});
 
 /* ---------- dados de exemplo ---------- */
 $('#ex-add').onclick=async()=>{if(!await ask('Carregar 10 peças e cerca de 90 movimentações de exemplo dos últimos 4 meses?'))return;
