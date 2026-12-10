@@ -262,10 +262,10 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
     <div class="f2"><div><label for="fbu-n">Nome</label><input id="fbu-n" required placeholder="Ex.: Carlos Souza"></div>
       <div><label for="fbu-u">Usuário (login)</label><input id="fbu-u" required autocapitalize="none" placeholder="ex.: carlos.souza"></div>
       <div><label for="fbu-p">Senha inicial (mín. 8)</label><input id="fbu-p" required autocomplete="new-password"></div>
-      <div><label for="fbu-pre">Perfil</label><select id="fbu-pre"><option value="op">Operador: bipar e consultar peças</option><option value="adm">Administrador: acesso total</option></select></div></div>
+      <div><label for="fbu-pre">Perfil</label><select id="fbu-pre"><option value="op">Operador: bipar e consultar</option><option value="adm">Administrador: acesso total</option></select></div></div>
     <p id="fbu-msg" class="small" style="margin:0"></p>
     <div><button class="btn pri" id="fbu-btn">Criar usuário</button></div>
-    <p class="small muted" style="margin:0"><b>Operador</b> só usa a aba Bipar (entrada e saída) e consulta Peças e estoque, para ver prateleira e código. <b>Administrador</b> faz tudo, inclusive cadastrar peças, relatórios, configurações e usuários.</p></form>
+    <p class="small muted" style="margin:0"><b>Operador</b> usa a aba Bipar (entrada e saída) e só consulta Peças e estoque, Movimentações e Relatórios, sem alterar nada. <b>Administrador</b> faz tudo, inclusive cadastrar peças, relatórios, configurações e usuários.</p></form>
   <div class="grid" id="claude-add"><h3>Adicionar usuário</h3>
     <p class="small muted" style="margin:0">Primeiro compartilhe esta página com a pessoa (menu Compartilhar, com permissão para contribuir). Depois busque o nome dela aqui e escolha o que ela pode fazer. Quem abrir a página sem liberação também pode pedir acesso, e o pedido aparece acima.</p>
     <div style="max-width:460px"><label for="usearch">Buscar pessoa</label><input id="usearch" placeholder="Nome ou e-mail" autocomplete="off"></div>
@@ -320,7 +320,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 <dialog id="duser"><form class="dlg grid" id="uform" method="dialog">
   <h2 style="font-size:26px">Permissões do usuário</h2>
   <div><label for="u-name">Nome exibido no sistema</label><input id="u-name" required></div>
-  <div><label for="u-prof">Perfil</label><select id="u-prof"><option value="op">Operador: bipar e consultar peças</option><option value="adm">Administrador: acesso total</option></select></div>
+  <div><label for="u-prof">Perfil</label><select id="u-prof"><option value="op">Operador: bipar e consultar</option><option value="adm">Administrador: acesso total</option></select></div>
   <p id="u-profh" class="small muted" style="margin:-6px 0 0"></p>
   <p id="u-admh" class="small muted" style="margin:-8px 0 0"></p>
   <label style="display:flex;gap:10px;align-items:center;font-size:16px;color:inherit;min-height:44px"><input type="checkbox" id="u-act" style="width:22px;min-height:22px"> Acesso ativo</label>
@@ -530,8 +530,8 @@ function stockMap(){const m={};for(const id in S.parts)m[id]=0;for(const v of Ob
 const dispName=id=>(ROLES[id]&&ROLES[id].name)||NAMES[id]||'…';
 const nameOf=m=>m.by?dispName(m.by):(m.person||'');
 const PERMS=[['in','Dar entrada em peças'],['out','Dar saída em peças'],['parts','Cadastrar e editar peças, ajustar estoque'],['del','Desativar peças e estornar movimentações'],['rep','Ver relatórios'],['exp','Exportar planilhas (CSV)'],['cfg','Mudar configurações, backup e dados de exemplo']];
-const PRE={adm:['in','out','parts','del','rep','exp','cfg'],op:['in','out']};
-const PROFH={op:'Operador: dá entrada e saída na aba Bipar e consulta Peças e estoque (prateleira, código e PN). Não cadastra, não edita e não vê relatórios.',adm:'Administrador: acesso total — cadastro, edição, estorno, relatórios, configurações e usuários.'};
+const PRE={adm:['in','out','parts','del','rep','exp','cfg'],op:['in','out','rep']};
+const PROFH={op:'Operador: dá entrada e saída na aba Bipar e consulta Peças e estoque, Movimentações e Relatórios, sem alterar nada. Não cadastra, não edita, não estorna e não exporta.',adm:'Administrador: acesso total — cadastro, edição, estorno, relatórios, configurações e usuários.'};
 const myRole=()=>ROLES[ME];
 function P(k){if(!USER||ADMIN)return true;const r=myRole();return !!(r&&r.active!==false)&&PRE.op.includes(k)}
 const blocked=()=>!!USER&&!ADMIN&&RLOADED&&!(myRole()&&myRole().active!==false);
@@ -550,13 +550,13 @@ function lvlOpts(){const c=S.cfg;return c.shelfFmt==='letranum'||c.lvlFmt==='non
 
 /* ---------- render geral ---------- */
 let tab='bipar';
-const tabOk=t=>t==='movimentacoes'?(ADMIN||!USER):t==='cadastro'?P('parts'):t==='relatorios'?P('rep'):t==='config'?P('cfg'):t==='usuarios'?(ADMIN&&!!USER):true;
+const tabOk=t=>t==='cadastro'?P('parts'):t==='relatorios'?P('rep'):t==='config'?P('cfg'):t==='usuarios'?(ADMIN&&!!USER):true;
 function route(){const h=(location.hash||'#bipar').slice(1);tab=['bipar','cadastro','pecas','movimentacoes','relatorios','config','usuarios'].includes(h)&&tabOk(h)?h:'bipar';
   if(MODE==='login')tab='login';else if(blocked())tab='gate';$('#tabs').hidden=tab==='gate'||tab==='login';
   $$('main>section').forEach(s=>s.hidden=s.id!=='v-'+tab);$$('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+tab));render();if(tab==='bipar')$('#code').focus();if(tab==='cadastro')$('#c-code').focus()}
 function applyPerms(){
   if(USER&&ME){$('#me-name').textContent=dispName(ME);$('#me-login').textContent=dispName(ME)+(ADMIN?' · admin':'')}
-  $('#tab-cad').hidden=!P('parts');$('#tab-mov').hidden=!(ADMIN||!USER);$('#tab-rel').hidden=!P('rep');$('#tab-cfg').hidden=!P('cfg');$('#tab-users').hidden=!(ADMIN&&USER);
+  $('#tab-cad').hidden=!P('parts');$('#tab-rel').hidden=!P('rep');$('#tab-cfg').hidden=!P('cfg');$('#tab-users').hidden=!(ADMIN&&USER);
   $('#new-part').hidden=!P('parts');['#exp-stock','#exp-moves','#exp-rep','#bk-exp','#exp-act'].forEach(s=>$(s).hidden=!P('exp'));$('#bk-imp-l').hidden=!!USER&&!ADMIN;
   $('#m-in').disabled=!P('in');$('#m-out').disabled=!P('out');
   if(SMODE==='in'&&!P('in')&&P('out'))setMode('out',1);if(SMODE==='out'&&!P('out')&&P('in'))setMode('in',1);
@@ -878,7 +878,7 @@ function rGate(){const r=myRole();$('#gate-t').textContent=r&&r.active===false?'
   $('#gate-p').textContent=(NAMES[ME]?'Olá, '+NAMES[ME]+'. ':'')+(r&&r.active===false?'O Admin desativou o seu acesso a este sistema.':'Sua conta ainda não tem permissões neste sistema. Peça ao Admin para liberar o seu acesso.');
   $('#req-btn').hidden=FB||LAUTH||!!(r&&r.active===false)||!!MYREQ;if(FB||LAUTH)$('#gate-p').textContent=(r&&r.active===false)?'Seu usuário foi desativado. Fale com o Admin.':'Seu usuário ainda não tem permissões. Fale com o Admin.';$('#req-st').textContent=MYREQ?'Solicitação enviada em '+fdt(MYREQ.ts)+'. Assim que o Admin liberar, esta tela muda sozinha.':''}
 $('#req-btn').onclick=async()=>{try{MYREQ={id:ME,ts:Date.now()};await DB.doc('requests/'+ME).set(MYREQ);rGate()}catch(e){MYREQ=null;$('#req-st').textContent='Não foi possível enviar: a página precisa estar compartilhada com você com permissão para contribuir.'}};
-function permChips(r){if(r.admin)return '<span class="tag t-in">Administrador — tudo</span>';return '<span class="tag t-adj">Operador — bipar e consultar peças</span>';const on=PERMS.filter(p=>r.perms&&r.perms[p[0]]);return on.length?on.map(p=>`<span class="tag t-adj">${esc(p[1])}</span>`).join(' '):'<span class="small muted">Nenhuma permissão</span>'}
+function permChips(r){if(r.admin)return '<span class="tag t-in">Administrador — tudo</span>';return '<span class="tag t-adj">Operador — bipar e consultar</span>';const on=PERMS.filter(p=>r.perms&&r.perms[p[0]]);return on.length?on.map(p=>`<span class="tag t-adj">${esc(p[1])}</span>`).join(' '):'<span class="small muted">Nenhuma permissão</span>'}
 function rUsers(){
   $('#fbu-form').hidden=!(FB||LAUTH);$('#claude-add').hidden=FB||LAUTH;
   const reqs=Object.values(REQS).filter(q=>!ROLES[q.id]||ROLES[q.id].active===false);
