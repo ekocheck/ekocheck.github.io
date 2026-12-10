@@ -261,7 +261,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
     <div class="f2"><div><label for="fbu-n">Nome</label><input id="fbu-n" required placeholder="Ex.: Carlos Souza"></div>
       <div><label for="fbu-u">Usuário (login)</label><input id="fbu-u" required autocapitalize="none" placeholder="ex.: carlos.souza"></div>
       <div><label for="fbu-p">Senha inicial (mín. 8)</label><input id="fbu-p" required autocomplete="new-password"></div>
-      <div><label for="fbu-pre">Perfil</label><select id="fbu-pre"><option value="op">Operador: entrada e saída</option><option value="alm">Almoxarife: tudo menos configurações</option><option value="con">Consulta: só relatórios</option></select></div></div>
+      <div><label for="fbu-pre">Perfil</label><select id="fbu-pre"><option value="op">Operador: entrada e saída</option><option value="alm">Almoxarife: tudo menos configurações</option><option value="con">Consulta: só relatórios</option><option value="adm">Administrador: acesso total, inclusive usuários</option></select></div></div>
     <p id="fbu-msg" class="small" style="margin:0"></p>
     <div><button class="btn pri" id="fbu-btn">Criar usuário</button></div>
     <p class="small muted" style="margin:0">Depois de criado, clique em <b>Editar</b> na lista abaixo para ajustar as permissões uma a uma.</p></form>
@@ -312,6 +312,8 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
   <div><label for="u-name">Nome exibido no sistema</label><input id="u-name" required></div>
   <div><label for="u-pre">Perfil pronto</label><select id="u-pre"><option value="">Personalizado</option><option value="op">Operador: entrada e saída</option><option value="alm">Almoxarife: tudo menos configurações</option><option value="con">Consulta: só relatórios</option></select></div>
   <fieldset style="border:1.5px solid var(--line);border-radius:10px;padding:10px 14px"><legend class="small muted" style="font-weight:600">Pode…</legend><div id="u-perms" class="grid" style="gap:2px"></div></fieldset>
+  <label style="display:flex;gap:10px;align-items:center;font-size:16px;color:inherit;min-height:44px;font-weight:600"><input type="checkbox" id="u-adm" style="width:22px;min-height:22px"> Administrador: acesso total, cria e edita usuários</label>
+  <p id="u-admh" class="small muted" style="margin:-8px 0 0"></p>
   <label style="display:flex;gap:10px;align-items:center;font-size:16px;color:inherit;min-height:44px"><input type="checkbox" id="u-act" style="width:22px;min-height:22px"> Acesso ativo</label>
   <div class="row" style="justify-content:space-between"><button type="button" class="btn dan" id="u-del">Remover acesso</button><div class="row"><button type="button" class="btn" id="u-cancel">Cancelar</button><button class="btn pri">Salvar</button></div></div>
 </form></dialog>
@@ -341,7 +343,7 @@ const showPlate=p=>/^[A-Z]{3}\d{4}$/.test(p)?p.slice(0,3)+'-'+p.slice(3):p;
 const DEF={empresa:'Almoxarifado',shelfFmt:'letra',shelfN:6,lvlFmt:'numero',lvlN:5};
 const S={parts:{},moves:{},acts:{},cfg:{...DEF}};const ACTS={};
 let USER=null,ME='',CANW=true,ADMIN=false,RLOADED=false,ROLES={},REQS={},MYREQ=null;const NAMES={},ASKED=new Set();
-let OFFLINE=false,RESTORING=false,AUTH_OK=false;const MVS={},SUBS={};
+let OWNER=false,CANEDIT=false,OFFLINE=false,RESTORING=false,AUTH_OK=false;const MVS={},SUBS={};
 let DB=null,MODE='pending',SMODE='in',DL=null,REP='month',ABC='';
 const LS='almox_pecas_v1';
 
@@ -467,12 +469,12 @@ $('#fbu-form').addEventListener('submit',async e=>{e.preventDefault();const n=$(
   if(!okUser(u)){msg.textContent='Usuário: 3 a 30 caracteres, só letras minúsculas, números, ponto, hífen ou sublinhado.';return}
   if(p.length<8){msg.textContent='A senha inicial precisa ter pelo menos 8 caracteres.';return}
   $('#fbu-btn').disabled=true;msg.style.color='var(--mut)';msg.textContent='Criando…';
-  if(LAUTH){try{await lCreate(n,u,p,Object.fromEntries(PERMS.map(x=>[x[0],PRE[pre].includes(x[0])])),false);lLoadRoles();$('#fbu-form').reset();msg.style.color='var(--in)';msg.textContent=`Usuário “${u}” criado. Passe o login e a senha para ${n}.`;render()}
+  if(LAUTH){try{await lCreate(n,u,p,Object.fromEntries(PERMS.map(x=>[x[0],PRE[pre].includes(x[0])])),pre==='adm');lLoadRoles();$('#fbu-form').reset();msg.style.color='var(--in)';msg.textContent=`${pre==='adm'?'Administrador':'Usuário'} “${u}” criado. Passe o login e a senha para ${n}.`;render()}
     catch(er){msg.style.color='var(--out)';msg.textContent=er.message}finally{$('#fbu-btn').disabled=false}return}
   try{const sec=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(FBC(),'sec');
     try{await sec.auth().setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(x){}
     const c=await sec.auth().createUserWithEmailAndPassword(toEmail(u),p),id=c.user.uid;await sec.auth().signOut();
-    const r={id,name:n,username:u,admin:false,active:true,perms:Object.fromEntries(PERMS.map(x=>[x[0],PRE[pre].includes(x[0])])),created:Date.now(),createdBy:ME};
+    const r={id,name:n,username:u,admin:pre==='adm',active:true,perms:Object.fromEntries(PERMS.map(x=>[x[0],PRE[pre].includes(x[0])])),created:Date.now(),createdBy:ME};
     await DB.doc('roles/'+id).set(r);ROLES[id]=r;
     $('#fbu-form').reset();msg.style.color='var(--in)';msg.textContent=`Usuário “${u}” criado. Passe o login e a senha para ${n}.`;render()}
   catch(x){msg.style.color='var(--out)';msg.textContent=fbErr(x)}
@@ -492,7 +494,8 @@ async function initUser(){
   if(!FB){try{USER=await window.claude.use('user')}catch(e){USER=null}}
   if(!USER)return;
   try{ME=await USER.id();const me=await USER.me();NAMES[ME]=(me&&me.name)||'Você'}catch(e){USER=null;return}
-  try{ADMIN=!!(await USER.isOwner())}catch(e){ADMIN=false}
+  try{OWNER=ADMIN=!!(await USER.isOwner())}catch(e){OWNER=ADMIN=false}
+  if(!FB&&!OWNER){try{CANEDIT=!!(await USER.canEdit())}catch(e){CANEDIT=false}}
   if(ADMIN){try{const s=await DB.doc('roles/'+ME).get();if(!s.exists)await DB.doc('roles/'+ME).set({id:ME,name:'Admin',admin:true,active:true,perms:Object.fromEntries(PERMS.map(p=>[p[0],true]))})}catch(e){}}
   else{try{const s=await DB.doc('requests/'+ME).get();MYREQ=s.exists?s.data():null}catch(e){}}
   $('#me-w').hidden=false;
@@ -508,7 +511,7 @@ function subscribe(){
   DB.collection('moves').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{o[d.id]={...d.data(),id:d.id,_src:'legacy'}});MVS.legacy=o;got.moves=1;ok();mergeMoves()},fail);
   DB.collection('authors').onSnapshot(snap=>{snap.docs.forEach(d=>{if(d.id===ME)AUTH_OK=true;subUser(d.id)})},()=>{});
   subUser(ME);
-  DB.collection('roles').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{o[d.id]={...d.data(),id:d.id}});ROLES=o;RLOADED=true;route()},fail);
+  DB.collection('roles').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{o[d.id]={...d.data(),id:d.id}});ROLES=o;RLOADED=true;if(!FB&&USER){const was=ADMIN;ADMIN=OWNER||(CANEDIT&&!!(o[ME]&&o[ME].admin&&o[ME].active!==false));if(ADMIN&&!was)DB.collection('requests').onSnapshot(s=>{const q={};s.docs.forEach(d=>{q[d.id]={...d.data(),id:d.id}});REQS=q;render()},()=>{})}route()},fail);
   if(ADMIN)DB.collection('requests').onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{o[d.id]={...d.data(),id:d.id}});REQS=o;render()},()=>{});
   DB.doc('config/main').onSnapshot(s=>{if(s.exists)S.cfg={...DEF,...s.data()};render()},fail);
 }
@@ -518,7 +521,7 @@ function stockMap(){const m={};for(const id in S.parts)m[id]=0;for(const v of Ob
 const dispName=id=>(ROLES[id]&&ROLES[id].name)||NAMES[id]||'…';
 const nameOf=m=>m.by?dispName(m.by):(m.person||'');
 const PERMS=[['in','Dar entrada em peças'],['out','Dar saída em peças'],['parts','Cadastrar e editar peças, ajustar estoque'],['del','Desativar peças e estornar movimentações'],['rep','Ver relatórios'],['exp','Exportar planilhas (CSV)'],['cfg','Mudar configurações, backup e dados de exemplo']];
-const PRE={op:['in','out'],alm:['in','out','parts','del','rep','exp'],con:['rep']};
+const PRE={adm:['in','out','parts','del','rep','exp','cfg'],op:['in','out'],alm:['in','out','parts','del','rep','exp'],con:['rep']};
 const myRole=()=>ROLES[ME];
 function P(k){if(!USER||ADMIN)return true;const r=myRole();return !!(r&&r.active!==false&&r.perms&&r.perms[k])}
 const blocked=()=>!!USER&&!ADMIN&&RLOADED&&!(myRole()&&myRole().active!==false);
@@ -866,15 +869,23 @@ let uEdit=null;
 function openUser(id,nm){const r=ROLES[id]||{id,name:nm||NAMES[id]||'',perms:{},active:true};uEdit=id;
   $('#u-name').value=r.name||nm||NAMES[id]||'';$('#u-act').checked=r.active!==false;$('#u-pre').value='';
   $('#u-perms').innerHTML=PERMS.map(([k,t])=>`<label style="display:flex;gap:10px;align-items:center;font-size:16px;color:inherit;font-weight:500;min-height:40px"><input type="checkbox" data-pk="${k}" ${r.admin||(r.perms&&r.perms[k])?'checked':''} ${r.admin?'disabled':''} style="width:22px;min-height:22px"> ${esc(t)}</label>`).join('');
-  $('#u-pre').disabled=$('#u-act').disabled=!!r.admin;$('#u-del').hidden=!!r.admin||!ROLES[id];$('#duser').showModal()}
+  const self=id===ME,lastAdm=r.admin&&activeAdmins().length<=1;
+  $('#u-adm').checked=!!r.admin;$('#u-adm').disabled=self;$('#u-act').disabled=self;
+  $('#u-admh').textContent=self?'Você não pode tirar o seu próprio acesso de administrador nem se desativar.':lastAdm?'Este é o único administrador ativo.':(!FB&&!LAUTH)?'Na versão do Claude, o novo administrador também precisa receber permissão de editar no menu Compartilhar.':'';
+  $('#u-del').hidden=self||!ROLES[id];syncAdm();$('#duser').showModal()}
+const activeAdmins=()=>Object.values(ROLES).filter(x=>x.admin&&x.active!==false);
+function syncAdm(){const a=$('#u-adm').checked;$$('#u-perms input').forEach(c=>{c.disabled=a;if(a)c.checked=true});$('#u-pre').disabled=a}
+$('#u-adm').addEventListener('change',syncAdm);
 $('#u-pre').addEventListener('change',e=>{const s=PRE[e.target.value];if(s)$$('#u-perms input').forEach(c=>c.checked=s.includes(c.dataset.pk))});
 $('#u-perms').addEventListener('change',()=>$('#u-pre').value='');
 $('#u-cancel').onclick=()=>$('#duser').close();
 $('#uform').addEventListener('submit',async e=>{e.preventDefault();const old=ROLES[uEdit]||{};
-  const r={...old,id:uEdit,name:$('#u-name').value.trim()||NAMES[uEdit]||'Usuário',active:old.admin?true:$('#u-act').checked,perms:old.admin?old.perms:Object.fromEntries($$('#u-perms input').map(c=>[c.dataset.pk,c.checked])),updated:Date.now()};
-  if(LAUTH){const us=lUsers();if(us[uEdit]){Object.assign(us[uEdit],{name:r.name,active:r.active,perms:r.perms,updated:r.updated});lSave(us)}lLoadRoles();$('#duser').close();render();return}
+  const self=uEdit===ME,adm=self?!!old.admin:$('#u-adm').checked,act=self?true:$('#u-act').checked;
+  if(old.admin&&old.active!==false&&(!adm||!act)&&activeAdmins().length<=1){banner('É preciso ter pelo menos um administrador ativo.');return}
+  const r={...old,id:uEdit,name:$('#u-name').value.trim()||NAMES[uEdit]||'Usuário',admin:adm,active:act,perms:adm?Object.fromEntries(PERMS.map(x=>[x[0],true])):Object.fromEntries($$('#u-perms input').map(c=>[c.dataset.pk,c.checked])),updated:Date.now()};
+  if(LAUTH){const us=lUsers();if(us[uEdit]){Object.assign(us[uEdit],{name:r.name,admin:r.admin,active:r.active,perms:r.perms,updated:r.updated});lSave(us)}lLoadRoles();$('#duser').close();render();return}
   ROLES[uEdit]=r;$('#duser').close();render();try{await DB.doc('roles/'+uEdit).set(r);if(REQS[uEdit])await DB.doc('requests/'+uEdit).delete()}catch(x){toastErr(x)}});
-$('#u-del').onclick=async()=>{const r=ROLES[uEdit];if(!r||!await ask(`Remover o acesso de ${r.name}? As movimentações feitas por ele continuam no histórico.`))return;$('#duser').close();if(LAUTH){const us=lUsers();delete us[uEdit];lSave(us);lLoadRoles();render();return}delete ROLES[uEdit];render();try{await DB.doc('roles/'+uEdit).delete()}catch(x){toastErr(x)}};
+$('#u-del').onclick=async()=>{const r=ROLES[uEdit];if(r&&(uEdit===ME||(r.admin&&r.active!==false&&activeAdmins().length<=1))){banner('Não é possível remover o seu próprio acesso nem o último administrador.');return}if(!r||!await ask(`Remover o acesso de ${r.name}? As movimentações feitas por ele continuam no histórico.`))return;$('#duser').close();if(LAUTH){const us=lUsers();delete us[uEdit];lSave(us);lLoadRoles();render();return}delete ROLES[uEdit];render();try{await DB.doc('roles/'+uEdit).delete()}catch(x){toastErr(x)}};
 $('#v-usuarios').addEventListener('click',async e=>{const u=e.target.dataset.u,rj=e.target.dataset.rej;if(u)openUser(u);
   if(rj&&await ask('Recusar este pedido de acesso?')){delete REQS[rj];render();try{await DB.doc('requests/'+rj).delete()}catch(x){toastErr(x)}}});
 let sTm=0;const doSearch=()=>{clearTimeout(sTm);sTm=setTimeout(async()=>{if(!USER)return;let hits=[];try{hits=await USER.search($('#usearch').value.trim())||[]}catch(e){}
