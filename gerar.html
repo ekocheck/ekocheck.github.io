@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#041611">
 <meta name="robots" content="noindex">
-<title>EkoCheck · Gerar link de vistoria</title>
+<title>EkoCheck · Executar checklist</title>
 <style>
   :root{--bg:#041611;--card:#0b2a21;--line:#1d4a3b;--txt:#e8f5ef;--mut:#9cc3b3;--acc:#2fd17f;--acc2:#1fa863}
   *{box-sizing:border-box}
@@ -33,20 +33,16 @@
 </head>
 <body>
 <main>
-  <h1>EkoCheck · Link de vistoria</h1>
-  <p class="sub">Digite a placa e gere o link da vistoria.</p>
+  <h1>EkoCheck · Vistoria</h1>
+  <p class="sub">Digite a placa e toque em Executar checklist.</p>
 
   <div class="card">
     <label for="placa">Placa do veículo *</label>
     <input id="placa" maxlength="8" placeholder="ABC1D23" autocomplete="off">
     <div class="hint" id="placaHint">Formato: ABC1234 ou ABC1D23</div>
 
-    <button class="primary" id="gerar">Gerar link</button>
+    <button class="primary" id="gerar">Executar checklist</button>
 
-    <div id="saida">
-      <div id="link"></div>
-      <button class="ghost" id="copiar">Copiar link</button>
-    </div>
   </div>
 </main>
 <script>
@@ -65,16 +61,10 @@
   function gerar(){
     var p=limpa($("placa").value);
     if(!valida(p)){$("placa").classList.add("bad");$("placaHint").textContent="Informe uma placa válida";$("placaHint").classList.add("err");$("placa").focus();return}
-    url=base+"?placa="+p;
-    $("link").textContent=url;
-    $("saida").style.display="block";
+    location.href=base+"?placa="+p;
   }
   $("gerar").addEventListener("click",gerar);
   $("placa").addEventListener("keydown",function(e){if(e.key==="Enter")gerar()});
-  $("copiar").addEventListener("click",function(){
-    var b=this;function ok(){b.textContent="Copiado!";setTimeout(function(){b.textContent="Copiar link"},1800)}
-    if(navigator.clipboard)navigator.clipboard.writeText(url).then(ok,function(){prompt("Copie o link:",url)});else prompt("Copie o link:",url);
-  });
 })();
 </script>
 </body>
